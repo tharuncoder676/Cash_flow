@@ -222,13 +222,13 @@ function DiagnosticResult({
         <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
           <span className="tabular font-display text-[3.5rem] leading-none text-paper-100">
             {total}
-            <span className="text-2xl text-paper-300/65">/{MAX_SCORE}</span>
+            <span className="text-2xl text-paper-300/85">/{MAX_SCORE}</span>
           </span>
           <h2 className="font-display text-2xl leading-tight text-gold-500 sm:text-3xl">
             {headline}
           </h2>
         </div>
-        <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-paper-300/75">
+        <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-paper-300/90">
           {body}
         </p>
 

@@ -92,10 +92,10 @@ export default function AboutPage() {
           tone="cream"
           title="Training, not a retainer."
         />
-        <p className="mt-7 text-[17px] leading-relaxed text-paper-300/75">
+        <p className="mt-7 text-[17px] leading-relaxed text-paper-300/90">
           {scopeBoundary.body}
         </p>
-        <p className="mt-6 text-[17px] leading-relaxed text-paper-300/75">
+        <p className="mt-6 text-[17px] leading-relaxed text-paper-300/90">
           Carl’s fractional CFO practice runs separately under{" "}
           <a
             href={site.parentBrand.url}

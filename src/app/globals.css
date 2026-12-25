@@ -427,13 +427,35 @@ body {
 .faq summary:hover,
 .faq[open] summary { color: var(--color-gold-700); }
 
-/* The faint cash curve drawn behind the opening screen. */
-.hero-curve path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: heroCurve 3.2s var(--ease-out-soft) 0.3s forwards;
+/* The opening screen: a dark room with one warm lamp behind the coins. */
+.hero-stage {
+  background-image:
+    radial-gradient(46% 60% at 70% 40%, rgba(58, 90, 166, 0.34), transparent 72%),
+    radial-gradient(38% 46% at 60% 52%, rgba(212, 162, 76, 0.15), transparent 70%),
+    linear-gradient(180deg, var(--color-ink-900), #071230 55%, var(--color-ink-900));
 }
-@keyframes heroCurve { to { stroke-dashoffset: 0; } }
+@media (max-width: 1023px) {
+  .hero-stage {
+    background-image:
+      radial-gradient(90% 24rem at 50% 58%, rgba(58, 90, 166, 0.36), transparent 72%),
+      linear-gradient(180deg, var(--color-ink-900), #071230 55%, var(--color-ink-900));
+  }
+}
+.hero-panel {
+  background: linear-gradient(160deg, rgba(21, 34, 70, 0.92), rgba(10, 22, 49, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(253, 252, 248, 0.08),
+    0 30px 60px -34px rgba(0, 0, 0, 0.9);
+}
+
+/* A gold hairline closes the page, as it opens every dark band. */
+.site-footer {
+  background-image:
+    linear-gradient(90deg, transparent, rgba(212, 162, 76, 0.7), transparent),
+    radial-gradient(60% 70% at 80% 0%, rgba(58, 90, 166, 0.2), transparent 70%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+}
 
 /* Link underline that grows from the left. */
 .link-sweep {

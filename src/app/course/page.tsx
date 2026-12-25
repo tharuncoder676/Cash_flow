@@ -70,7 +70,7 @@ export default async function CoursePage() {
                   you actually trust.
                 </span>
               </h1>
-              <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-paper-300/75 sm:text-xl">
+              <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-paper-300/90 sm:text-xl">
                 Understand where your cash is going,{" "}
                 <Mark tone="dark">see cash problems 13 weeks ahead</Mark>, and
                 leave with a practical cash action plan.
@@ -87,7 +87,7 @@ export default async function CoursePage() {
                     <dt className="font-display text-2xl text-paper-100">
                       {v}
                     </dt>
-                    <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-paper-300/65">
+                    <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-paper-300/85">
                       {l}
                     </dd>
                   </div>
@@ -173,7 +173,7 @@ export default async function CoursePage() {
               <h3 className="mt-5 font-display text-2xl leading-snug text-paper-100">
                 {o.title}
               </h3>
-              <p className="mt-3.5 text-[16px] leading-relaxed text-paper-300/70">
+              <p className="mt-3.5 text-[16px] leading-relaxed text-paper-300/90">
                 {o.body}
               </p>
             </div>
@@ -332,14 +332,14 @@ export default async function CoursePage() {
             <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
               {carl.credentials}
             </p>
-            <p className="mt-2 text-[15px] leading-relaxed text-paper-300/60">
+            <p className="mt-2 text-[15px] leading-relaxed text-paper-300/85">
               {carl.role}
             </p>
           </div>
           <div
             data-reveal="up"
             style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
-            className="space-y-5 text-[16px] leading-relaxed text-paper-300/75"
+            className="space-y-5 text-[16px] leading-relaxed text-paper-300/90"
           >
             {carl.bio.map((p) => (
               <p key={p.slice(0, 30)}>{p}</p>
@@ -525,7 +525,7 @@ export default async function CoursePage() {
           <h2 className="font-display text-4xl leading-[1.12] tracking-[-0.025em] text-balance text-paper-100 sm:text-5xl">
             Thirteen weeks of warning.
           </h2>
-          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-paper-300/70">
+          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-paper-300/90">
             {seats.soldOut
               ? "This cohort is full. The waitlist gets first refusal on the next one."
               : `${seats.tierRemaining} of ${seats.tierCapacity} places remain at ${formatUSD(seats.amount)}.`}
@@ -553,7 +553,7 @@ function PriceCard({
   return (
     <div className="rounded-xs border border-paper-100/15 bg-ink-900/70 p-7 shadow-[inset_0_1px_0_rgba(232,188,108,0.35),0_40px_80px_-40px_rgba(5,14,36,0.95)] backdrop-blur-sm sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/65">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/85">
           {seats.tierLabel}
         </p>
         <span className="shrink-0 whitespace-nowrap rounded-xs bg-gold-500/20 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-gold-400">
@@ -567,13 +567,13 @@ function PriceCard({
           className="tabular font-display text-[2.8rem] leading-none text-paper-100 sm:text-[3.2rem]"
         />
       </div>
-      <p className="mt-4 text-[14px] leading-relaxed text-paper-300/65">
+      <p className="mt-4 text-[14px] leading-relaxed text-paper-300/85">
         {pricing.taxNote} {pricing.paymentTerms}
       </p>
 
       <div className="mt-6 border-t border-paper-100/12 pt-5">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/65">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/85">
             Founding cohort places left
           </span>
           <span className="tabular shrink-0 font-display text-xl text-gold-500">
@@ -599,7 +599,7 @@ function PriceCard({
         {cta.label}
       </ButtonLink>
 
-      <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-paper-300/65">
+      <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-paper-300/85">
         {cohortStartLabel()}
       </p>
     </div>

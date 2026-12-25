@@ -281,7 +281,7 @@ export function SectionHeading({
         <p
           className={cx(
             "mt-3.5 text-[16px] leading-[1.58] text-pretty sm:mt-4 sm:text-[17.5px]",
-            dark ? "text-paper-300/80" : "text-ink-400",
+            dark ? "text-paper-300/90" : "text-ink-400",
           )}
         >
           {lede}

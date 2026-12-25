@@ -51,12 +51,18 @@ fear-based messaging — which removes almost every stock image a finance course
 would normally use. Rather than substitute weaker decoration, the visual
 interest comes from the subject itself:
 
-- **`ForecastModel.tsx`** — an interactive 13-week forecast built around one
-  question: how long do your customers take to pay? Four answers (30, 45, 60, 90
-  days) drive a real weekly cash model, with the result stated in words first. At
-  60 days the business is profitable and still runs out of cash in week 9, when
-  the quarterly VAT payment lands; at 30 days it never does. The visitor's own
-  figures sit one click deeper. It is labelled as an illustration, not advice.
+- **`CashHero.tsx`** with **`lib/cashScene.ts`** — the opening screen. One gold
+  coin turns, drops, and the rest pour in after it to build a thirteen-week
+  forecast: a stack of coins for each week of cash, invoices floating above for
+  profit on paper, and red coins hanging under the glass for a week that is
+  overdrawn. The heights come from `lib/forecast.ts`, so it is a chart, not
+  decoration. It is three.js, loaded after the page is readable; there is no
+  loading screen. Reduced motion gets the finished scene, still. Data saving, no
+  graphics card or a lost context gets `public/cash-hero.webp`, a render of the
+  same scene (regenerate it if the scene changes).
+- **`ForecastModel.tsx`** — the same model on the visitor's own four figures,
+  one section further down, with the option to have the result emailed. It is
+  labelled as an illustration, not advice.
 - **`CashCycleDiagram.tsx`** — the operating cash cycle drawn to scale. The
   70-day gap between paying suppliers and being paid is the Week 2 lesson.
 

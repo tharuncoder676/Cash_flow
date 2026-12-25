@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ForecastModel from "@/components/ForecastModel";
+import CashHero from "@/components/CashHero";
 import CashFlowStory from "@/components/CashFlowStory";
 import IntroVideo from "@/components/IntroVideo";
 import Portrait from "@/components/Portrait";
@@ -9,7 +10,6 @@ import LedgerRail from "@/components/LedgerRail";
 import ContactBand from "@/components/ContactBand";
 import {
   ButtonLink,
-  Container,
   Eyebrow,
   Section,
   SectionHeading,
@@ -39,6 +39,7 @@ export default function HomePage() {
     <>
       <LedgerRail
         sections={[
+          { id: "forecast", label: "Your forecast" },
           { id: "watch", label: "Watch Carl" },
           { id: "why", label: "The problem" },
           { id: "reframe", label: "The reframe" },
@@ -54,138 +55,136 @@ export default function HomePage() {
       {/* ============================================================ */}
       {/* Hero                                                          */}
       {/* ============================================================ */}
-      <section className="relative overflow-hidden bg-paper-200 band-sand">
-        {/* A single hairline grid, echoing ledger paper. No stock imagery. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.45]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(11,30,69,0.055) 1px, transparent 1px)",
-            backgroundSize: "88px 100%",
-          }}
-        />
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 600"
-          preserveAspectRatio="none"
-          className="hero-curve pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-          fill="none"
+      <CashHero>
+        <Eyebrow tone="cream" className="rise mb-5">
+          A four-week programme for owner-led SMEs
+        </Eyebrow>
+
+        {/* Each line masks up independently — the signature move,
+            used only on the two biggest headlines on the site. */}
+        <h1
+          aria-label="Profitable on paper. Tight on cash."
+          className="flex flex-col font-display text-[2.5rem] leading-[1.12] tracking-[-0.03em] text-balance text-paper-50 sm:text-[3.5rem] lg:text-[3.05rem] xl:text-[3.7rem]"
         >
-          <path
-            pathLength={1}
-            d="M0 588C320 584 560 572 665 470S900 40 1440 22"
-            className="stroke-gold-500/35"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <Container width="wide" className="relative py-10 lg:py-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12">
-            {/* Copy. Pinned to the top on desktop so it holds still when
-                the forecast beside it opens out. */}
-            <div className="lg:self-start lg:pt-20">
-              <Eyebrow className="rise mb-5">
-                A four-week programme for owner-led SMEs
-              </Eyebrow>
+          <span className="block">
+            <span className="rise block">
+              <ProximityText text="Profitable on paper." />
+            </span>
+          </span>
+          <span className="block">
+            <span
+              className="rise block italic text-gold-400"
+              style={{ "--reveal-delay": "110ms" } as React.CSSProperties}
+            >
+              <ProximityText text="Tight on cash." />
+            </span>
+          </span>
+        </h1>
 
-              {/* Each line masks up independently — the signature move,
-                  used only on the two biggest headlines on the site. */}
-              <h1
-                aria-label="Profitable on paper. Tight on cash."
-                className="flex flex-col font-display text-[2.5rem] leading-[1.12] tracking-[-0.03em] text-balance text-ink-900 sm:text-[3.4rem] lg:text-[3.75rem]"
-              >
-                <span className="block">
-                  <span className="rise block">
-                    <ProximityText text="Profitable on paper." />
-                  </span>
-                </span>
-                <span className="block">
-                  <span
-                    className="rise block italic text-gold-600"
-                    style={{ "--reveal-delay": "110ms" } as React.CSSProperties}
-                  >
-                    <ProximityText text="Tight on cash." />
-                  </span>
-                </span>
-              </h1>
+        <p
+          className="rise mt-5 max-w-xl text-[17px] leading-[1.6] text-pretty text-paper-300 sm:text-[18px]"
+          style={{ "--reveal-delay": "260ms" } as React.CSSProperties}
+        >
+          {promise.core}
+        </p>
 
-              <p
-                className="rise mt-5 max-w-xl text-[17px] leading-[1.6] text-pretty text-ink-400 sm:text-[18px]"
-                style={{ "--reveal-delay": "260ms" } as React.CSSProperties}
-              >
-                {promise.core}
-              </p>
+        <div
+          className="rise mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
+          style={{ "--reveal-delay": "360ms" } as React.CSSProperties}
+        >
+          <ButtonLink href="/course" variant="gold" className="sm:shrink-0">See the programme</ButtonLink>
+          <ButtonLink href="/diagnostic" variant="onDark" className="sm:!px-4">
+            Start with the free diagnostic
+          </ButtonLink>
+        </div>
 
-              <div
-                className="rise mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
-                style={{ "--reveal-delay": "360ms" } as React.CSSProperties}
-              >
-                <ButtonLink href="/course">See the programme</ButtonLink>
-                <ButtonLink href="/diagnostic" variant="ghost">
-                  Start with the free diagnostic
-                </ButtonLink>
-              </div>
+        <div
+          className="rise mt-4"
+          style={{ "--reveal-delay": "410ms" } as React.CSSProperties}
+        >
+          <a
+            href="#watch"
+            className="link-sweep inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gold-400 transition-colors hover:text-paper-50"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gold-400/70 text-gold-400"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-2.5 w-2.5">
+                <path d="M8 5.5v13l11-6.5-11-6.5z" />
+              </svg>
+            </span>
+            Watch Carl’s {introVideo.duration} introduction
+          </a>
+        </div>
 
-              <div
-                className="rise mt-4"
-                style={{ "--reveal-delay": "410ms" } as React.CSSProperties}
-              >
-                <a
-                  href="#watch"
-                  className="link-sweep inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gold-700 transition-colors hover:text-ink-900"
+        <dl
+          className="rise mt-8 hidden max-w-lg grid-cols-3 sm:grid gap-6 border-t border-paper-100/15 pt-5"
+          style={{ "--reveal-delay": "460ms" } as React.CSSProperties}
+        >
+          {[
+            { n: 4, unit: " weeks", label: "Blended, part-time" },
+            { n: 13, unit: " weeks", label: "Of forward visibility" },
+            {
+              n: cohort.durationWeeks,
+              unit: " live",
+              label: "Sessions with Carl",
+            },
+          ].map((stat) => (
+            <div key={stat.label}>
+              <dt className="font-display text-xl text-paper-50 sm:text-2xl">
+                <span
+                  className="count"
+                  data-count={stat.n}
+                  data-count-suffix={stat.unit}
                 >
+                  {stat.n}
+                  {stat.unit}
+                </span>
+              </dt>
+              <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-paper-300">
+                {stat.label}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </CashHero>
+
+      {/* ============================================================ */}
+      {/* The same forecast, on their own figures                       */}
+      {/* ============================================================ */}
+      <Section tone="sand" id="forecast" width="wide">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+          <div>
+            <SectionHeading
+              eyebrow="Your turn"
+              title="That was an example. Now try your own business."
+              lede="Move four sliders and see the week your cash gets tight. It takes about twenty seconds, and nothing you enter is saved unless you ask us to email it."
+            />
+            <ul className="mt-6 space-y-3" data-stagger>
+              {[
+                "How long your customers take to pay",
+                "How quickly you pay your suppliers",
+                "What you sell in a month",
+                "What is in the bank today",
+              ].map((item) => (
+                <li key={item} className="flex gap-4">
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gold-600/60 text-gold-700"
-                  >
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-2.5 w-2.5">
-                      <path d="M8 5.5v13l11-6.5-11-6.5z" />
-                    </svg>
+                    className="mt-3 h-px w-4 shrink-0 bg-gold-600"
+                  />
+                  <span className="text-[16px] leading-relaxed text-ink-500">
+                    {item}
                   </span>
-                  Watch Carl’s {introVideo.duration} introduction
-                </a>
-              </div>
-
-              <dl
-                className="rise mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-ink-700/12 pt-5"
-                style={{ "--reveal-delay": "460ms" } as React.CSSProperties}
-              >
-                {[
-                  { n: 4, unit: " weeks", label: "Blended, part-time" },
-                  { n: 13, unit: " weeks", label: "Of forward visibility" },
-                  {
-                    n: cohort.durationWeeks,
-                    unit: " live",
-                    label: "Sessions with Carl",
-                  },
-                ].map((stat) => (
-                  <div key={stat.label}>
-                    <dt className="font-display text-xl text-ink-900 sm:text-2xl">
-                      <span
-                        className="count"
-                        data-count={stat.n}
-                        data-count-suffix={stat.unit}
-                      >
-                        {stat.n}
-                        {stat.unit}
-                      </span>
-                    </dt>
-                    <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-400">
-                      {stat.label}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            {/* The model -------------------------------------------- */}
-            <div className="rise" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
-              <ForecastModel />
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </Container>
-      </section>
+          <div data-reveal="up">
+            <ForecastModel />
+          </div>
+        </div>
+      </Section>
 
       {/* ============================================================ */}
       {/* Programme introduction video                                  */}
@@ -199,7 +198,7 @@ export default function HomePage() {
             Profit and cash are different.{" "}
             <span className="foil foil-dark italic">Hear Carl explain why.</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-[1.62] text-pretty text-paper-300/80 sm:text-[17px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-[1.62] text-pretty text-paper-300/90 sm:text-[17px]">
             {introVideo.lede}
           </p>
         </div>
@@ -332,7 +331,7 @@ export default function HomePage() {
               <h3 className="mt-5 font-display text-[1.45rem] leading-snug text-paper-100">
                 {o.title}
               </h3>
-              <p className="mt-3.5 text-[15px] leading-relaxed text-paper-300/70">
+              <p className="mt-3.5 text-[15px] leading-relaxed text-paper-300/90">
                 {o.body}
               </p>
             </div>
@@ -521,7 +520,7 @@ export default function HomePage() {
             <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
               {carl.credentials}
             </p>
-            <p className="mt-2 text-[15px] leading-relaxed text-paper-300/65">
+            <p className="mt-2 text-[15px] leading-relaxed text-paper-300/85">
               {carl.role}
             </p>
 
@@ -535,7 +534,7 @@ export default function HomePage() {
               </p>
             </blockquote>
 
-            <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-paper-300/70">
+            <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-paper-300/90">
               {carl.bio[1]}
             </p>
 

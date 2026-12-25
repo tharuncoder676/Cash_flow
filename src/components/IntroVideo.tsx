@@ -192,7 +192,7 @@ export default function IntroVideo({
                   <span className="block font-display text-[17px] leading-tight text-paper-100 sm:text-2xl">
                     Watch Carl’s introduction
                   </span>
-                  <span className="mt-1 block text-[12.5px] leading-snug text-paper-300/85 sm:mt-1.5 sm:text-[14px]">
+                  <span className="mt-1 block text-[12.5px] leading-snug text-paper-300/90 sm:mt-1.5 sm:text-[14px]">
                     {carl.name}
                     <span className="hidden sm:inline">
                       , founder of Independent Advisors
@@ -272,7 +272,7 @@ export default function IntroVideo({
                 dark
                   ? isActive
                     ? "bg-ink-600 text-paper-100"
-                    : "bg-ink-800/80 text-paper-300/75 hover:bg-ink-600/80 hover:text-paper-100"
+                    : "bg-ink-800/80 text-paper-300/90 hover:bg-ink-600/80 hover:text-paper-100"
                   : isActive
                     ? "bg-paper-50 text-ink-900"
                     : "bg-paper-100 text-ink-400 hover:bg-paper-50 hover:text-ink-900"
@@ -310,7 +310,7 @@ export default function IntroVideo({
               {!compact && (
                 <span
                   className={`mt-1 text-[12.5px] leading-relaxed ${
-                    dark ? "text-paper-300/65" : "text-ink-400"
+                    dark ? "text-paper-300/85" : "text-ink-400"
                   }`}
                 >
                   {chapter.summary}
@@ -334,7 +334,7 @@ export default function IntroVideo({
             aria-expanded={transcriptOpen}
             className={`inline-flex cursor-pointer items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors ${
               dark
-                ? "text-paper-300/80 hover:text-gold-400"
+                ? "text-paper-300/90 hover:text-gold-400"
                 : "text-ink-400 hover:text-ink-900"
             }`}
           >
@@ -356,7 +356,7 @@ export default function IntroVideo({
 
           <p
             className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
-              dark ? "text-paper-300/55" : "text-ink-400"
+              dark ? "text-paper-300/85" : "text-ink-400"
             }`}
           >
             Captioned · {introVideo.duration}
@@ -367,7 +367,7 @@ export default function IntroVideo({
           <div
             className={`mt-4 space-y-3 rounded-xs border p-4 text-[14.5px] leading-relaxed sm:p-5 ${
               dark
-                ? "border-paper-100/12 bg-ink-900/55 text-paper-300/80"
+                ? "border-paper-100/12 bg-ink-900/55 text-paper-300/90"
                 : "border-ink-700/12 bg-paper-50 text-ink-400"
             }`}
           >

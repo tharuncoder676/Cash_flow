@@ -129,7 +129,7 @@ export function NotFoundInteractive() {
         {/* Header Breadcrumb / Code */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-700/10 pb-5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-xs bg-signal-low/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-signal-low border border-signal-low/20">
+            <span className="inline-flex items-center gap-1.5 rounded-xs bg-signal-low/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#94351f] border border-signal-low/30">
               <span className="h-1.5 w-1.5 rounded-full bg-signal-low animate-pulse" />
               Status: 404 Unreconciled
             </span>
@@ -258,7 +258,7 @@ export function NotFoundInteractive() {
               <div className="flex items-center justify-between border-b border-paper-100/10 pb-4">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-gold-400" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/80">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/90">
                     Independent Advisors
                   </span>
                 </div>
@@ -290,17 +290,17 @@ export function NotFoundInteractive() {
                 style={{ transform: "translateZ(20px)" }}
                 className="space-y-2 border-t border-paper-100/10 pt-4 font-mono text-[11px]"
               >
-                <div className="flex justify-between text-paper-300/70">
+                <div className="flex justify-between text-paper-300/90">
                   <span>RECORD STATUS</span>
                   <span className={reconciled ? "text-signal-ok-dark" : "text-signal-low-dark"}>
                     {reconciled ? "BALANCED (0.00)" : "UNRECONCILED"}
                   </span>
                 </div>
-                <div className="flex justify-between text-paper-300/70">
+                <div className="flex justify-between text-paper-300/90">
                   <span>AUDIT TIMESTAMP</span>
                   <span className="text-paper-100">13-WK TIMELINE</span>
                 </div>
-                <div className="flex justify-between text-paper-300/70">
+                <div className="flex justify-between text-paper-300/90">
                   <span>RECOMMENDED ACTION</span>
                   <span className="text-gold-400">REROUTE TO COURSE</span>
                 </div>
@@ -309,7 +309,7 @@ export function NotFoundInteractive() {
               {/* Bottom Security Watermark */}
               <div
                 style={{ transform: "translateZ(10px)" }}
-                className="mt-6 flex items-center justify-between border-t border-dashed border-paper-100/15 pt-3 font-mono text-[11px] uppercase tracking-wider text-paper-300/65"
+                className="mt-6 flex items-center justify-between border-t border-dashed border-paper-100/15 pt-3 font-mono text-[11px] uppercase tracking-wider text-paper-300/85"
               >
                 <span>CASH FLOW MASTERY</span>
                 <span>DUBAI, UAE (GST UTC+4)</span>

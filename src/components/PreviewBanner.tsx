@@ -28,7 +28,7 @@ export default function PreviewBanner() {
           />
           Preview for review — not live
         </p>
-        <p className="text-[12.5px] leading-relaxed text-paper-300/75">
+        <p className="text-[12.5px] leading-relaxed text-paper-300/90">
           No payment is taken. Cohort dates, VAT wording and all policies are
           placeholders awaiting your confirmation
           <span className="hidden sm:inline">

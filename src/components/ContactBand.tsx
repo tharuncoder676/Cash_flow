@@ -63,7 +63,7 @@ export default function ContactBand() {
           <h2 className="font-display text-[1.7rem] leading-[1.1] tracking-[-0.02em] text-balance text-paper-100 sm:text-[2.6rem] lg:text-5xl">
             Ask before you pay.
           </h2>
-          <p className="mt-4 text-[16.5px] leading-[1.6] text-pretty text-paper-300/75">
+          <p className="mt-4 text-[16.5px] leading-[1.6] text-pretty text-paper-300/90">
             {contact.replyPromise} No sales call, no sequence — a straight
             answer about whether this is right for your business.
           </p>
@@ -116,7 +116,7 @@ export default function ContactBand() {
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
               Where Carl works from
             </p>
-            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-paper-300/65">
+            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-paper-300/85">
               The programme runs online, so there is nothing to travel to —
               but the practice behind it is real, and based in the UAE.
             </p>
@@ -130,7 +130,7 @@ export default function ContactBand() {
                   <p className="font-display text-lg text-paper-100">
                     {office.city}
                   </p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-paper-300/65">
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-paper-300/85">
                     {office.address}
                   </p>
                   <a
@@ -167,7 +167,7 @@ export default function ContactBand() {
               ))}
             </ul>
 
-            <p className="mt-8 border-l-2 border-gold-500 pl-5 text-[14px] leading-relaxed text-paper-300/70">
+            <p className="mt-8 border-l-2 border-gold-500 pl-5 text-[14px] leading-relaxed text-paper-300/90">
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
                 Independent, always
               </span>
@@ -219,7 +219,7 @@ function ContactBlock({
         )}
       </span>
       {note && (
-        <span className="mt-1.5 block text-[13px] leading-relaxed text-paper-300/65">
+        <span className="mt-1.5 block text-[13px] leading-relaxed text-paper-300/85">
           {note}
         </span>
       )}
