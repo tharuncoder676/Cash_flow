@@ -1,4 +1,5 @@
 import { isPreview } from "@/lib/env";
+import { paymentsConfigured } from "@/lib/stripe";
 import { cohort, pricing } from "@/content/course";
 
 /**
@@ -14,7 +15,8 @@ import { cohort, pricing } from "@/content/course";
  * opens the site to search engines.
  */
 export default function PreviewBanner() {
-  if (!isPreview()) return null;
+  // "No payment is taken" must never sit above a checkout that takes money.
+  if (!isPreview() || paymentsConfigured()) return null;
 
   return (
     <div className="relative z-[60] bg-ink-900 text-paper-100">
