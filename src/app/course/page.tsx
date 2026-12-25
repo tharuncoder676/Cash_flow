@@ -22,7 +22,7 @@ import {
   resolveSeats,
   type EnrolCta,
 } from "@/lib/pricing";
-import { paymentsConfigured } from "@/lib/stripe";
+import { enrolmentOpen } from "@/lib/stripe";
 import {
   carl,
   cohort,
@@ -49,7 +49,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CoursePage() {
   const { seats, known } = await loadSeats();
-  const cta = enrolCta(seats, known && paymentsConfigured());
+  const cta = enrolCta(seats, known && enrolmentOpen());
 
   return (
     <>

@@ -1,6 +1,6 @@
 import "server-only";
 import Stripe from "stripe";
-import { site } from "@/content/course";
+import { cohort, site } from "@/content/course";
 import { databaseConfigured } from "@/lib/db";
 
 /**
@@ -66,6 +66,20 @@ export function paymentsConfigured(): boolean {
   if (process.env.NODE_ENV === "production" && !databaseConfigured()) return false;
   if (isLiveDeployment() && mode !== "live") return false;
   return true;
+}
+
+/**
+ * True when a place may be sold now. Real money is never taken before the
+ * cohort has a start date: buyers would not know what they are booking, and
+ * the refund window is counted from that date. Setting `cohort.startDate`
+ * opens checkout. Test-mode keys are exempt so the flow can still be tested.
+ *
+ * The webhook and confirmation page deliberately do not use this, so payments
+ * already in progress are still recorded after enrolment closes.
+ */
+export function enrolmentOpen(): boolean {
+  if (!paymentsConfigured()) return false;
+  return stripeMode() !== "live" || Boolean(cohort.startDate);
 }
 
 /**

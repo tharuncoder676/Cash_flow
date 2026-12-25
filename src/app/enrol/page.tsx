@@ -3,7 +3,7 @@ import Link from "next/link";
 import CheckoutPanel from "@/components/CheckoutPanel";
 import { Container, Eyebrow } from "@/components/primitives";
 import { loadSeats } from "@/lib/seats";
-import { paymentsConfigured } from "@/lib/stripe";
+import { enrolmentOpen } from "@/lib/stripe";
 import { cohortStartLabel } from "@/lib/pricing";
 import {
   cohort,
@@ -21,7 +21,7 @@ import {
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { seats, known } = await loadSeats();
-  const open = known && paymentsConfigured() && !seats.soldOut;
+  const open = known && enrolmentOpen() && !seats.soldOut;
   return {
     title: open ? "Secure your place" : "Enrolment opens shortly",
     description:
@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EnrolPage() {
   const { seats, known } = await loadSeats();
-  const configured = known && paymentsConfigured();
+  const configured = known && enrolmentOpen();
   const open = configured && !seats.soldOut;
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
 

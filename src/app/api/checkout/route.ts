@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { getStripe, getSiteUrl, paymentsConfigured } from "@/lib/stripe";
+import {
+  enrolmentOpen,
+  getStripe,
+  getSiteUrl,
+  paymentsConfigured,
+} from "@/lib/stripe";
 import { countEnrolments } from "@/lib/enrolments";
 import { resolveSeats, toMinorUnits, cohortStartLabel } from "@/lib/pricing";
 import { pricing, site, included } from "@/content/course";
@@ -31,6 +36,13 @@ export async function POST(request: Request) {
   if (!paymentsConfigured()) {
     return NextResponse.json(
       { error: "Payments are not configured yet." },
+      { status: 503, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  if (!enrolmentOpen()) {
+    return NextResponse.json(
+      { error: "Enrolment is not open yet." },
       { status: 503, headers: NO_STORE_HEADERS },
     );
   }
