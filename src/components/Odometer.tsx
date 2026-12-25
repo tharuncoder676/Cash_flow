@@ -76,12 +76,17 @@ export default function Odometer({
       <span className={enabled ? "sr-only" : undefined}>{value}</span>
 
       {enabled && (
-        // Every piece of the figure is exactly 1em tall, and the group is
-        // aligned to the bottom of the text rather than its baseline. A
-        // clipped (overflow-hidden) column has no text baseline of its own, so
-        // the browser used its bottom edge instead, which lifted the digits
-        // clear of the words around them like superscript.
-        <span aria-hidden="true" className="inline-flex align-text-bottom">
+        // Every piece of the figure is exactly 1em tall. A clipped column has
+        // no text baseline of its own, so the group opens with an invisible,
+        // zero-width digit: its baseline is the one the group sits on, which
+        // keeps the figure level with the words around it in any font.
+        <span aria-hidden="true" className="inline-flex align-baseline">
+          <span
+            className="invisible w-0"
+            style={{ height: "1em", lineHeight: "1em" }}
+          >
+            0
+          </span>
           {chars.map((char, i) => {
             // Only 0–9 roll. `Number(char)` is not a digit test: it turns a
             // space — including the non-breaking space in "AED 13,639" — into
