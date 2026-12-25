@@ -118,9 +118,9 @@ export default function IntroVideo({
     <div className="w-full">
       {/* Video frame --------------------------------------------------- */}
       <div
-        className={`relative overflow-hidden rounded-xs border ${
+        className={`relative overflow-hidden rounded-lg border ${
           dark
-            ? "border-paper-100/15 bg-ink-900 shadow-[0_28px_70px_-28px_rgba(5,14,36,0.95)]"
+            ? "border-gold-500/35 bg-ink-900 shadow-[0_28px_70px_-28px_rgba(5,14,36,0.95)]"
             : "border-ink-700/15 bg-ink-900 shadow-[0_24px_56px_-28px_rgba(5,14,36,0.45)]"
         }`}
       >
@@ -156,7 +156,7 @@ export default function IntroVideo({
               type="button"
               onClick={() => playFrom(0)}
               aria-label={`Play ${introVideo.duration} programme introduction video from ${carl.name}`}
-              className="group absolute inset-0 flex h-full w-full cursor-pointer flex-col justify-between text-left focus-visible:outline-offset-[-3px]"
+              className="group absolute inset-0 flex h-full w-full cursor-pointer flex-col justify-end text-left focus-visible:outline-offset-[-3px]"
             >
               <Image
                 src={introVideo.poster}
@@ -165,43 +165,20 @@ export default function IntroVideo({
                 sizes={
                   compact
                     ? "(max-width: 1024px) 100vw, 50vw"
-                    : "(max-width: 1024px) 100vw, 760px"
+                    : "(max-width: 1024px) 100vw, 960px"
                 }
                 className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
               />
 
-              {/* Subtle navy grade & framing scrims */}
+              {/* Only the lower edge is darkened: Carl's face stays clear. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-ink-900/20 transition-opacity duration-500 group-hover:bg-ink-900/10"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink-900/75 to-transparent"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink-900/90 via-ink-900/45 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink-900/95 via-ink-900/45 to-transparent"
               />
 
-              {/* Top bar metadata */}
-              <div className="relative z-10 flex w-full items-center justify-between gap-3 p-3 sm:p-5">
-                <span className="inline-flex items-center gap-2 rounded-xs border border-paper-100/15 bg-ink-900/75 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-gold-400 backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-[10px]">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-gold-400"
-                  />
-                  <span className="hidden sm:inline">Programme introduction ·</span>
-                  {introVideo.duration}
-                </span>
-                <span className="rounded-xs border border-paper-100/15 bg-ink-900/75 px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-paper-100/80 backdrop-blur-sm">
-                  CC
-                </span>
-              </div>
-
-              {/* Center play medallion */}
-              <div className="relative z-10 flex flex-1 items-center justify-center">
-                <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-gold-400/85 bg-ink-900/75 text-gold-400 shadow-[0_12px_36px_-6px_rgba(5,14,36,0.85)] backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:border-gold-400 group-hover:bg-gold-500 group-hover:text-ink-900 sm:h-20 sm:w-20">
+              {/* Play control and presenter, along the bottom */}
+              <span className="relative z-10 flex w-full items-center gap-3 p-3.5 sm:gap-5 sm:p-6">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-ink-900 shadow-[0_10px_30px_-6px_rgba(5,14,36,0.9)] transition-all duration-300 group-hover:scale-105 group-hover:bg-gold-400 sm:h-[72px] sm:w-[72px]">
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
@@ -211,45 +188,44 @@ export default function IntroVideo({
                     <path d="M7.5 5.25c0-.87.95-1.41 1.7-.97l10.2 6.08a1.12 1.12 0 0 1 0 1.94l-10.2 6.08a1.12 1.12 0 0 1-1.7-.97V5.25z" />
                   </svg>
                 </span>
-              </div>
-
-              {/* Bottom presenter strip */}
-              <div className="relative z-10 flex w-full items-end justify-between gap-4 px-3 pb-3 sm:px-5 sm:pb-5">
-                <div>
-                  <p className="font-display text-sm leading-tight text-paper-100 sm:text-lg">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[17px] leading-tight text-paper-100 sm:text-2xl">
+                    Watch Carl’s introduction
+                  </span>
+                  <span className="mt-1 block text-[12.5px] leading-snug text-paper-300/85 sm:mt-1.5 sm:text-[14px]">
                     {carl.name}
-                  </p>
-                  <p className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.15em] text-paper-300/80 sm:block">
-                    {carl.credentials} · Founder, Independent Advisors
-                  </p>
-                </div>
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-gold-400 transition-transform duration-300 group-hover:translate-x-0.5 sm:text-[10px]">
-                  Play with sound →
+                    <span className="hidden sm:inline">
+                      , founder of Independent Advisors
+                    </span>
+                  </span>
                 </span>
-              </div>
+                <span className="tabular shrink-0 self-end rounded-xs bg-ink-900/80 px-2 py-1 font-mono text-[11px] text-paper-100 sm:text-[12px]">
+                  {introVideo.duration}
+                </span>
+              </span>
             </button>
           )}
 
           {/* End-of-video overlay ---------------------------------------- */}
           {ended && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-ink-900/90 p-6 text-center backdrop-blur-sm sm:p-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-400">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-ink-900/90 p-3 text-center backdrop-blur-sm sm:p-8">
+              <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-gold-400 sm:block">
                 Cash Flow Mastery · Founding Cohort
               </p>
-              <p className="mt-3 max-w-md font-display text-2xl leading-snug text-paper-100 sm:text-3xl">
+              <p className="max-w-md font-display text-lg leading-snug text-paper-100 sm:mt-3 sm:text-3xl">
                 See how the four weeks work in detail.
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
                 <SiteLink
                   href={endCta.href}
-                  className="btn-sheen inline-flex items-center justify-center rounded-xs bg-gold-500 px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-400"
+                  className="btn-sheen inline-flex items-center justify-center rounded-xs bg-gold-500 px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-400"
                 >
                   {endCta.label}
                 </SiteLink>
                 <button
                   type="button"
                   onClick={() => playFrom(0)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs border border-paper-100/25 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-paper-100 transition-colors hover:border-gold-400 hover:text-gold-400"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs border border-paper-100/25 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-paper-100 transition-colors hover:border-gold-400 hover:text-gold-400"
                 >
                   <svg
                     viewBox="0 0 24 24"

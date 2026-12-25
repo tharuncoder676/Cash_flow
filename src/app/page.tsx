@@ -183,57 +183,39 @@ export default function HomePage() {
       {/* Programme introduction video                                  */}
       {/* ============================================================ */}
       <Section tone="ink" id="watch" width="wide">
-        <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14">
-          <div data-reveal="up">
-            <Eyebrow tone="cream" className="mb-5">
-              {introVideo.eyebrow}
-            </Eyebrow>
-            <h2 className="font-display text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-balance text-paper-100 sm:text-[2.45rem] lg:text-[2.85rem]">
-              Profit and cash are different —{" "}
-              <span className="italic text-gold-400">hear Carl explain why.</span>
-            </h2>
-            <p className="mt-4 text-[16px] leading-[1.62] text-pretty text-paper-300/80 sm:text-[17px]">
-              {introVideo.lede}
-            </p>
+        <div className="mx-auto max-w-3xl text-center" data-reveal="up">
+          <Eyebrow tone="cream" className="mb-5 justify-center">
+            {introVideo.eyebrow}
+          </Eyebrow>
+          <h2 className="font-display text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-balance text-paper-100 sm:text-[2.45rem] lg:text-[2.85rem]">
+            Profit and cash are different.{" "}
+            <span className="italic text-gold-400">Hear Carl explain why.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-[1.62] text-pretty text-paper-300/80 sm:text-[17px]">
+            {introVideo.lede}
+          </p>
+        </div>
 
-            <ul className="mt-7 divide-y divide-paper-100/12 border-y border-paper-100/12">
-              {[
-                "Why healthy P&L numbers can still leave cash tight",
-                "How four weeks lead to a working 13-week forecast",
-                "Practical financial clarity — without becoming an accountant",
-              ].map((point, idx) => (
-                <li key={point} className="flex items-baseline gap-3.5 py-3.5">
-                  <span className="font-mono text-[10.5px] tracking-[0.16em] text-gold-400">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-[15px] leading-relaxed text-paper-100/90">
-                    {point}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/course#enrol" variant="gold" size="sm">
-                Join the Founding Cohort Waitlist
-              </ButtonLink>
-              <ButtonLink href="#programme" variant="onDark" size="sm">
-                See the four weeks
-              </ButtonLink>
-            </div>
-          </div>
-
-          <div
-            data-reveal="up"
-            style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-          >
-            <IntroVideo
-              tone="dark"
-              endCta={{
-                href: "#programme",
-                label: "Explore the four weeks",
-              }}
-            />
+        {/* 960px is as large as the 832px source goes before it looks soft. */}
+        <div
+          className="mx-auto mt-8 max-w-[960px] lg:mt-10"
+          data-reveal="up"
+          style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
+        >
+          <IntroVideo
+            tone="dark"
+            endCta={{
+              href: "#programme",
+              label: "Explore the four weeks",
+            }}
+          />
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <ButtonLink href="/course#enrol" variant="gold" size="sm">
+              Join the Founding Cohort Waitlist
+            </ButtonLink>
+            <ButtonLink href="#programme" variant="onDark" size="sm">
+              See the four weeks
+            </ButtonLink>
           </div>
         </div>
       </Section>

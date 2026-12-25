@@ -111,7 +111,7 @@ export default async function CoursePage() {
       {/* The cost of poor cash visibility + Carl's intro video         */}
       {/* ============================================================ */}
       <Section tone="paper" id="watch" width="wide">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-14">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
           <div data-reveal="up">
             <SectionHeading
               eyebrow="Where most owners are"

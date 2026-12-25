@@ -1,12 +1,13 @@
 import { Container, Eyebrow } from "./primitives";
 import {
   ClockIcon,
-  InstagramIcon,
-  LinkedInIcon,
+  InstagramLogo,
+  LinkedInLogo,
   MailIcon,
   PhoneIcon,
   PinIcon,
   WhatsAppIcon,
+  WhatsAppLogo,
 } from "./Icons";
 import { carl, contact, site, whatsappUrl } from "@/content/course";
 
@@ -37,17 +38,17 @@ const SOCIALS = [
   {
     label: "LinkedIn",
     href: carl.linkedin,
-    Icon: LinkedInIcon,
+    Logo: LinkedInLogo,
   },
   {
     label: "Instagram",
     href: "https://www.instagram.com/independent_advisors",
-    Icon: InstagramIcon,
+    Logo: InstagramLogo,
   },
   {
     label: "WhatsApp",
     href: whatsappUrl(`Hi Carl — I have a question about ${site.name}.`),
-    Icon: WhatsAppIcon,
+    Logo: WhatsAppLogo,
   },
 ];
 
@@ -151,16 +152,16 @@ export default function ContactBand() {
               Follow
             </p>
             <ul className="mt-5 flex flex-wrap gap-3">
-              {SOCIALS.map(({ label, href, Icon }) => (
+              {SOCIALS.map(({ label, href, Logo }) => (
                 <li key={label}>
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${label} — opens in a new tab`}
-                    className="group flex h-11 w-11 items-center justify-center rounded-xs border border-paper-100/15 text-paper-300/75 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-400"
+                    className="block rounded-[10px] transition-transform duration-300 hover:-translate-y-0.5"
                   >
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Logo className="block h-11 w-11" />
                   </a>
                 </li>
               ))}
