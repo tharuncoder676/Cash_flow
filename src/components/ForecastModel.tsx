@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Honeypot, useFillTimer } from "./FormGuard";
-import Odometer from "./Odometer";
 import { formatUSD } from "@/lib/pricing";
 
 /* ------------------------------------------------------------------ */
@@ -49,10 +48,11 @@ const STOCK_DAYS = 40;
 const VAT_RATE = 0.05;
 const VAT_WEEK = 9;
 
-/* Growth is held fixed rather than exposed. Four controls is already a lot
-   for a hero, and of the five candidates this is the one an owner is least
-   likely to know precisely — and the least "theirs". It is disclosed in the
-   footnote instead. */
+/** The four answers offered up front. Anything else is a slider away. */
+const PAYMENT_TERMS = [30, 45, 60, 90] as const;
+
+/* Growth is held fixed rather than exposed: it is the figure an owner is
+   least likely to know precisely. It is disclosed with the assumptions. */
 const GROWTH = 3;
 
 export type ForecastPoint = {
@@ -157,23 +157,37 @@ const NARROW: Geometry = {
   PAD: { top: 20, right: 12, bottom: 30, left: 42 },
 };
 
-/** Catmull-Rom through the points, emitted as cubic beziers. */
+/**
+ * Monotone cubic through the points (Fritsch–Carlson).
+ *
+ * An ordinary smooth curve overshoots at a cliff: it drew cash rising just
+ * before the VAT payment and falling further after it, neither of which the
+ * model says. This one never passes a value the data does not reach.
+ */
 function smoothPath(pts: { x: number; y: number }[]): string {
   if (pts.length < 2) return "";
-  let d = `M ${pts[0].x} ${pts[0].y}`;
+  const slope = pts
+    .slice(1)
+    .map((p, i) => (p.y - pts[i].y) / (p.x - pts[i].x));
+  const tangent = pts.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === pts.length - 1) return slope[i - 1];
+    const a = slope[i - 1];
+    const b = slope[i];
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  });
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
   for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] ?? p2;
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    const p = pts[i];
+    const q = pts[i + 1];
+    const h = (q.x - p.x) / 3;
+    d += ` C ${(p.x + h).toFixed(2)} ${(p.y + tangent[i] * h).toFixed(2)}, ${(q.x - h).toFixed(2)} ${(q.y - tangent[i + 1] * h).toFixed(2)}, ${q.x.toFixed(2)} ${q.y.toFixed(2)}`;
   }
   return d;
 }
+
+const lowest = (points: ForecastPoint[]) =>
+  points.reduce((a, b) => (b.closing < a.closing ? b : a));
 
 function compactUSD(n: number): string {
   const sign = n < 0 ? "-" : "";
@@ -191,6 +205,7 @@ export default function ForecastModel() {
   const gradId = useId();
   const clipId = useId();
   const glowId = useId();
+  const termsName = useId();
 
   /**
    * The line draws itself once, on first paint. After that the chart
@@ -200,6 +215,12 @@ export default function ForecastModel() {
   const figureRef = useRef<HTMLElement>(null);
   const [drawn, setDrawn] = useState(false);
   const [touched, setTouched] = useState(false);
+
+  /* What the chart is drawing. It glides to a newly chosen answer, while the
+     sentence above it changes at once. */
+  const [chartDays, setChartDays] = useState(DEFAULTS.collectionDays);
+  const glide = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(glide.current), []);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -257,17 +278,29 @@ export default function ForecastModel() {
   const PLOT_W = W - PAD.left - PAD.right;
   const PLOT_H = H - PAD.top - PAD.bottom;
 
-  const { points, low, geometry } = useMemo(() => {
-    const points = runForecast(inputs);
+  const { points, marker, geometry } = useMemo(() => {
+    const points = runForecast({ ...inputs, collectionDays: chartDays });
 
-    const low = points.reduce((a, b) => (b.closing < a.closing ? b : a));
+    // The week the money runs out, or the tightest week if it never does.
+    const low = points.find((p) => p.closing < 0) ?? lowest(points);
+
+    // The scale covers every answer on offer, so choosing one moves the line
+    // rather than quietly redrawing the axis underneath it.
+    const reach = [PAYMENT_TERMS[0], PAYMENT_TERMS[3]].flatMap((days) =>
+      runForecast({ ...inputs, collectionDays: days }),
+    );
     // The domain has to hold both lines now: profit climbs well above the
     // cash line, and the whole point is to see how far apart they get.
     const max = Math.max(
       ...points.map((p) => Math.max(p.closing, p.earned)),
+      ...reach.map((p) => p.closing),
       inputs.openingCash,
     );
-    const min = Math.min(...points.map((p) => p.closing), 0);
+    const min = Math.min(
+      ...points.map((p) => p.closing),
+      ...reach.map((p) => p.closing),
+      0,
+    );
 
     // Pad the domain so the line never touches the frame.
     const span = Math.max(max - min, 1);
@@ -292,7 +325,7 @@ export default function ForecastModel() {
 
     return {
       points,
-      low,
+      marker: low,
       geometry: {
         x,
         y,
@@ -305,42 +338,48 @@ export default function ForecastModel() {
         bottomY: y(bottom),
       },
     };
-  }, [inputs, PAD, PLOT_W, PLOT_H]);
+  }, [inputs, chartDays, PAD, PLOT_W, PLOT_H]);
 
-  const goesNegative = low.closing < 0;
+  const chartNegative = marker.closing < 0;
 
-  /* What the two timing sliders are worth, in cash. Sales and opening cash
-     are held at whatever the visitor entered, and only the payment terms are
-     reset to where the model started — so the difference is the value of
-     changing WHEN money moves, not how much of it there is. */
-  const baselineLow = useMemo(() => {
-    const pts = runForecast({
-      ...inputs,
-      collectionDays: DEFAULTS.collectionDays,
-      supplierDays: DEFAULTS.supplierDays,
-    });
-    return pts.reduce((a, b) => (b.closing < a.closing ? b : a)).closing;
+  // The answer in words comes from the chosen figures, not from the chart
+  // while it is still moving.
+  const answer = useMemo(() => {
+    const result = runForecast(inputs);
+    return {
+      low: lowest(result),
+      runsOut: result.find((p) => p.closing < 0)?.week ?? null,
+    };
   }, [inputs]);
-  const timingShift = Math.round(low.closing - baselineLow);
-  const termsChanged: string[] = [];
-  if (inputs.collectionDays !== DEFAULTS.collectionDays) {
-    termsChanged.push(
-      `customers paying in ${inputs.collectionDays} days instead of ${DEFAULTS.collectionDays}`,
-    );
-  }
-  if (inputs.supplierDays !== DEFAULTS.supplierDays) {
-    termsChanged.push(
-      `paying suppliers in ${inputs.supplierDays} days instead of ${DEFAULTS.supplierDays}`,
-    );
-  }
-  const joined = termsChanged.join(" and ");
-  // Capitalised in code, not with ::first-letter — that needs an inline-block
-  // box, which would stop the sentence wrapping naturally around the figure.
-  const termsLead = joined.charAt(0).toUpperCase() + joined.slice(1);
-  const showShift = termsChanged.length > 0 && Math.abs(timingShift) >= 500;
+  const { low, runsOut } = answer;
+
   const set = (key: keyof Inputs) => (value: number) => {
     if (!touched) setTouched(true);
     setInputs((prev) => ({ ...prev, [key]: value }));
+    if (key === "collectionDays") {
+      cancelAnimationFrame(glide.current);
+      setChartDays(value);
+    }
+  };
+
+  const choose = (days: number) => {
+    setTouched(true);
+    setDrawn(true);
+    setInputs((prev) => ({ ...prev, collectionDays: days }));
+    cancelAnimationFrame(glide.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setChartDays(days);
+      return;
+    }
+    const from = chartDays;
+    let began = 0;
+    const step = (now: number) => {
+      began ||= now;
+      const t = Math.min((now - began) / 650, 1);
+      setChartDays(from + (days - from) * (1 - (1 - t) ** 3));
+      if (t < 1) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
   };
 
   // Transitions are on only while the user is driving the sliders; during
@@ -352,41 +391,67 @@ export default function ForecastModel() {
       ref={figureRef}
       className="group relative overflow-hidden rounded-xs border border-paper-100/10 bg-ink-900 shadow-[0_30px_80px_-40px_rgba(5,14,36,0.9)] transition-shadow duration-700 hover:shadow-[0_36px_90px_-38px_rgba(5,14,36,1)]"
     >
-      {/* Header ------------------------------------------------------ */}
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-paper-100/10 px-5 py-3.5 sm:px-7">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
-            13-week cash forecast
-          </p>
-          <p className="mt-1.5 font-display text-lg text-paper-100">
-            Profitable on paper. Tight on cash.
-          </p>
-          {/* A legend rather than end-of-line labels: the right padding is
-              20px, and a label there collides with the week-13 point. */}
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]">
-            <span className="flex items-center gap-2 text-paper-300/75">
-              <svg width="18" height="4" aria-hidden="true">
-                <line x1="0" y1="2" x2="18" y2="2" stroke="#fbf8f1" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4 3" />
-              </svg>
-              Profit earned
-            </span>
-            <span className="flex items-center gap-2 text-gold-400">
-              <svg width="18" height="4" aria-hidden="true">
-                <line x1="0" y1="2" x2="18" y2="2" stroke="#e8bc6c" strokeWidth="2.5" />
-              </svg>
-              Cash in the bank
-            </span>
+      {/* The question ------------------------------------------------ */}
+      <figcaption className="px-5 pt-5 sm:px-7 sm:pt-6">
+        <fieldset>
+          <legend className="font-display text-[1.35rem] leading-snug text-paper-100 sm:text-2xl">
+            How long do your customers take to pay?
+          </legend>
+          <div className="mt-3.5 grid grid-cols-4 gap-1 rounded-xs border border-paper-100/12 bg-ink-800 p-1">
+            {PAYMENT_TERMS.map((days) => (
+              <label key={days} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name={termsName}
+                  value={days}
+                  checked={inputs.collectionDays === days}
+                  onChange={() => choose(days)}
+                  className="peer sr-only"
+                />
+                <span className="flex min-h-11 items-center justify-center rounded-xs text-[14px] font-medium text-paper-300/80 transition-colors duration-300 hover:text-paper-100 peer-checked:bg-gold-500 peer-checked:text-ink-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-400 sm:text-[15px]">
+                  {days} days
+                </span>
+              </label>
+            ))}
           </div>
+        </fieldset>
+
+        {/* The answer, in words, before the chart that explains it. */}
+        <div className="mt-5" aria-live="polite">
+          <p
+            className={`font-display text-[1.65rem] leading-tight transition-colors duration-500 sm:text-[2rem] ${
+              runsOut ? "text-signal-low-dark" : "text-signal-ok-dark"
+            }`}
+          >
+            {runsOut
+              ? `Cash runs out in week ${runsOut}.`
+              : "Cash lasts all 13 weeks."}
+          </p>
+          <p className="mt-1.5 text-[14.5px] leading-relaxed text-paper-300/80 sm:text-[15px]">
+            {runsOut
+              ? `Short by ${formatUSD(Math.abs(Math.round(low.closing)))} at the worst point, in a business that is making a profit.`
+              : `The tightest point is ${formatUSD(Math.round(low.closing))} in week ${low.week}.${
+                  inputs.collectionDays < DEFAULTS.collectionDays
+                    ? " Same sales, same profit, paid sooner."
+                    : ""
+                }`}
+          </p>
         </div>
-        <p
-          className="tabular font-mono text-[11px] leading-relaxed text-paper-300/65 sm:text-right sm:text-[11px]"
-          aria-hidden="true"
-        >
-          Opening {compactUSD(inputs.openingCash)}
-          <span className="sm:hidden"> · </span>
-          <br className="hidden sm:inline" />
-          Sales {compactUSD(inputs.monthlySales)}/mo
-        </p>
+
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+          <span className="flex items-center gap-2 text-paper-300/80">
+            <svg width="20" height="4" aria-hidden="true">
+              <line x1="0" y1="2" x2="20" y2="2" stroke="#fbf8f1" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4 3" />
+            </svg>
+            Profit on paper
+          </span>
+          <span className="flex items-center gap-2 text-gold-400">
+            <svg width="20" height="4" aria-hidden="true">
+              <line x1="0" y1="2" x2="20" y2="2" stroke="#e8bc6c" strokeWidth="2.5" />
+            </svg>
+            Cash in the bank
+          </span>
+        </div>
       </figcaption>
 
       {/* Chart ------------------------------------------------------- */}
@@ -395,7 +460,7 @@ export default function ForecastModel() {
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full"
           role="img"
-          aria-label={`Line chart of closing cash across thirteen weeks. The low point is week ${low.week} at ${formatUSD(Math.round(low.closing))}.`}
+          aria-label={`Line chart of cash in the bank across thirteen weeks, against profit earned. The low point is week ${low.week} at ${formatUSD(Math.round(low.closing))}.`}
         >
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -422,7 +487,7 @@ export default function ForecastModel() {
 
           {/* Week gridlines — faint, every other week */}
           {points
-            .filter((p) => p.week % 2 === 1)
+            .filter((p) => p.week % 4 === 1)
             .map((p) => (
               <line
                 key={`grid-${p.week}`}
@@ -466,8 +531,8 @@ export default function ForecastModel() {
             x2={PAD.left + PLOT_W}
             y1={geometry.zeroY}
             y2={geometry.zeroY}
-            stroke={goesNegative ? "#b4472f" : "#fbf8f1"}
-            strokeOpacity={goesNegative ? 0.9 : 0.25}
+            stroke={chartNegative ? "#b4472f" : "#fbf8f1"}
+            strokeOpacity={chartNegative ? 0.9 : 0.25}
             strokeDasharray="3 4"
           />
           <text
@@ -475,9 +540,9 @@ export default function ForecastModel() {
             y={geometry.zeroY + 4}
             textAnchor="end"
             className="font-mono"
-            fontSize="10"
-            fill={goesNegative ? "#b4472f" : "#fbf8f1"}
-            fillOpacity={goesNegative ? 1 : 0.45}
+            fontSize={narrow ? 11 : 13}
+            fill={chartNegative ? "#f0917a" : "#fbf8f1"}
+            fillOpacity={chartNegative ? 1 : 0.6}
           >
             0
           </text>
@@ -488,9 +553,9 @@ export default function ForecastModel() {
             y={geometry.y(inputs.openingCash) + 4}
             textAnchor="end"
             className="font-mono"
-            fontSize="10"
+            fontSize={narrow ? 11 : 13}
             fill="#fbf8f1"
-            fillOpacity="0.4"
+            fillOpacity="0.6"
           >
             {compactUSD(inputs.openingCash)}
           </text>
@@ -533,6 +598,22 @@ export default function ForecastModel() {
             }}
           />
 
+          {/* The stretch below zero, in red */}
+          <path
+            d={geometry.line}
+            fill="none"
+            stroke="#f0917a"
+            strokeWidth="2.75"
+            strokeLinecap="round"
+            clipPath={`url(#${clipId})`}
+            style={{
+              opacity: drawn ? 1 : 0,
+              transition: liveTransition
+                ? "none"
+                : "opacity 0.5s 1.2s var(--ease-out-soft)",
+            }}
+          />
+
           {/* The quarterly VAT payment — labelled, because an unexplained
               cliff teaches nothing. */}
           <line
@@ -555,9 +636,9 @@ export default function ForecastModel() {
             y={PAD.top + 11}
             textAnchor="end"
             className="font-mono"
-            fontSize="9.5"
+            fontSize={narrow ? 10.5 : 12.5}
             fill="#fbf8f1"
-            fillOpacity="0.5"
+            fillOpacity="0.65"
             style={{
               opacity: drawn ? 1 : 0,
               transition: liveTransition
@@ -565,16 +646,16 @@ export default function ForecastModel() {
                 : "opacity 0.5s 1.2s var(--ease-out-soft)",
             }}
           >
-            QUARTERLY VAT
+            VAT bill due
           </text>
 
           {/* The gap — from cash up to profit, in the worst week. This single
               measurement is what the course is about. */}
           <line
-            x1={geometry.x(low.week)}
-            x2={geometry.x(low.week)}
-            y1={geometry.y(low.earned)}
-            y2={geometry.y(low.closing)}
+            x1={geometry.x(marker.week)}
+            x2={geometry.x(marker.week)}
+            y1={geometry.y(marker.earned)}
+            y2={geometry.y(marker.closing)}
             stroke="#fbf8f1"
             strokeOpacity="0.55"
             strokeWidth="1"
@@ -586,8 +667,8 @@ export default function ForecastModel() {
             }}
           />
           <circle
-            cx={geometry.x(low.week)}
-            cy={geometry.y(low.earned)}
+            cx={geometry.x(marker.week)}
+            cy={geometry.y(marker.earned)}
             r="3.5"
             fill="#050e24"
             stroke="#fbf8f1"
@@ -595,37 +676,41 @@ export default function ForecastModel() {
             strokeWidth="1.5"
             style={{ opacity: drawn ? 1 : 0, transition: liveTransition ? "none" : "opacity 0.5s 1.5s var(--ease-out-soft)" }}
           />
-          <text
-            x={geometry.x(low.week) + 9}
-            y={(geometry.y(low.earned) + geometry.y(low.closing)) / 2 + 4}
-            className="font-mono"
-            // The one number the chart exists to show. The viewBox is scaled
-            // down to fit the card, so 10.5 rendered at ~8.6px — smaller than
-            // the axis ticks it should outrank.
-            fontSize={narrow ? "11" : "13.5"}
-            fontWeight="700"
-            fill="#fbf8f1"
-            style={{ opacity: drawn ? 1 : 0, transition: liveTransition ? "none" : "opacity 0.5s 1.6s var(--ease-out-soft)" }}
-          >
-            USD {compactUSD(low.earned - low.closing)} gap
-          </text>
+          {/* Left out when the two lines sit too close to fit it between them. */}
+          {geometry.y(marker.closing) - geometry.y(marker.earned) > 28 && (
+            <text
+              x={geometry.x(marker.week) + (marker.week > 10 ? -9 : 9)}
+              textAnchor={marker.week > 10 ? "end" : "start"}
+              y={(geometry.y(marker.earned) + geometry.y(marker.closing)) / 2 + 4}
+              className="font-mono"
+              // The one number the chart exists to show. The viewBox is scaled
+              // down to fit the card, so 10.5 rendered at ~8.6px — smaller than
+              // the axis ticks it should outrank.
+              fontSize={narrow ? 12 : 15}
+              fontWeight="700"
+              fill="#fbf8f1"
+              style={{ opacity: drawn ? 1 : 0, transition: liveTransition ? "none" : "opacity 0.5s 1.6s var(--ease-out-soft)" }}
+            >
+              USD {compactUSD(marker.earned - marker.closing)} gap
+            </text>
+          )}
 
           {/* Low-point marker */}
           <line
-            x1={geometry.x(low.week)}
-            x2={geometry.x(low.week)}
-            y1={geometry.y(low.closing)}
+            x1={geometry.x(marker.week)}
+            x2={geometry.x(marker.week)}
+            y1={geometry.y(marker.closing)}
             y2={PAD.top + PLOT_H}
-            stroke={goesNegative ? "#b4472f" : "#e8bc6c"}
+            stroke={chartNegative ? "#b4472f" : "#e8bc6c"}
             strokeOpacity="0.5"
             strokeDasharray="2 3"
           />
           <circle
-            cx={geometry.x(low.week)}
-            cy={geometry.y(low.closing)}
+            cx={geometry.x(marker.week)}
+            cy={geometry.y(marker.closing)}
             r="5.5"
             fill="#050e24"
-            stroke={goesNegative ? "#b4472f" : "#e8bc6c"}
+            stroke={chartNegative ? "#f0917a" : "#e8bc6c"}
             strokeWidth="2.5"
             style={{
               opacity: drawn ? 1 : 0,
@@ -640,7 +725,7 @@ export default function ForecastModel() {
 
           {/* Week axis */}
           {points
-            .filter((p) => p.week % 2 === 1)
+            .filter((p) => p.week % 4 === 1)
             .map((p) => (
               <text
                 key={`wk-${p.week}`}
@@ -648,118 +733,79 @@ export default function ForecastModel() {
                 y={H - 14}
                 textAnchor="middle"
                 className="font-mono"
-                fontSize="10"
+                fontSize={narrow ? 11 : 13}
                 fill="#fbf8f1"
-                fillOpacity={p.week === low.week ? 0.95 : 0.4}
+                fillOpacity={p.week === marker.week ? 0.95 : 0.6}
               >
-                {p.week}
+                {p.week === 1 ? "Week 1" : p.week}
               </text>
             ))}
-          <text
-            x={PAD.left - 10}
-            y={H - 14}
-            textAnchor="end"
-            className="font-mono"
-            fontSize="9"
-            fill="#fbf8f1"
-            fillOpacity="0.3"
-          >
-            WK
-          </text>
         </svg>
       </div>
 
-      {/* Readout ----------------------------------------------------- */}
-      <div
-        className="mx-5 mb-3.5 mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-paper-100/10 pt-3.5 sm:mx-7 sm:mb-4 sm:pt-4"
-        aria-live="polite"
-      >
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-300/65">
-          Low point
-        </span>
-        <span className="font-display text-2xl text-paper-100">
-          Week {low.week}
-        </span>
-        <span
-          className={`tabular font-display text-2xl ${goesNegative ? "text-signal-low-dark" : "text-gold-400"}`}
-        >
-          {formatUSD(Math.round(low.closing))}
-        </span>
-        <span className="w-full text-[13px] leading-[1.5] text-paper-300/65 sm:w-auto sm:flex-1 sm:pl-2 sm:text-sm">
-          {goesNegative
-            ? `${compactUSD(low.earned - inputs.openingCash)} of profit earned by then, and still overdrawn. Not a sales problem — all timing, and visible weeks out.`
-            : `Cash holds — but it sits ${compactUSD(low.earned - low.closing)} below the profit you have earned. Move the sliders to see how little it takes to go negative.`}
-        </span>
-
-        {/* Motion that is about their money: the cash the timing change is
-            worth rolls in, digit by digit, and re-rolls as they keep dragging. */}
-        {showShift && (
-          <p className="mt-2 w-full border-t border-paper-100/10 pt-2.5 text-[13.5px] leading-[1.5] text-paper-100 sm:text-sm">
-            {termsLead}{" "}
-            {timingShift > 0 ? "frees" : "ties up"}{" "}
-            <Odometer
-              value={formatUSD(Math.abs(timingShift))}
-              className={`tabular font-display text-lg ${timingShift > 0 ? "text-gold-400" : "text-signal-low-dark"}`}
-            />{" "}
-            at your lowest point.
-          </p>
-        )}
-      </div>
-
-      {/* Controls ---------------------------------------------------- */}
-      <div className="grid gap-x-7 gap-y-1 border-t border-paper-100/10 bg-ink-800/60 px-5 py-3 sm:grid-cols-2 sm:gap-y-4 sm:py-4 sm:px-7">
-        <Slider
-          label="Customers pay in"
-          value={inputs.collectionDays}
-          onChange={set("collectionDays")}
-          min={15}
-          max={120}
-          step={5}
-          format={(v) => `${v} days`}
-        />
-        <Slider
-          label="You pay suppliers in"
-          value={inputs.supplierDays}
-          onChange={set("supplierDays")}
-          // 5, not 7: with a step of 5 the scale must pass through the
-          // starting value of 30, or a visitor who touches this slider can
-          // never get back to it and the "frees AED…" line never clears.
-          min={5}
-          max={90}
-          step={5}
-          format={(v) => `${v} days`}
-        />
-        <Slider
-          label="Your monthly sales"
-          value={inputs.monthlySales}
-          onChange={set("monthlySales")}
-          min={50_000}
-          max={2_000_000}
-          step={10_000}
-          format={(v) => compactUSD(v)}
-        />
-        <Slider
-          label="Cash in the bank today"
-          value={inputs.openingCash}
-          onChange={set("openingCash")}
-          min={0}
-          max={500_000}
-          step={5_000}
-          format={(v) => compactUSD(v)}
-        />
-      </div>
+      {/* Their own figures, tucked away until wanted --------------- */}
+      <details className="faq group mt-3 border-t border-paper-100/10">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[14px] font-medium text-paper-100 marker:hidden hover:!text-gold-400 group-open:!text-gold-400 sm:px-7">
+          Try it with your own numbers
+          <span aria-hidden="true" className="relative h-3 w-3 shrink-0 text-gold-400">
+            <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />
+            <span className="absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-300 group-open:rotate-90" />
+          </span>
+        </summary>
+        <div className="grid gap-x-7 gap-y-3 bg-ink-800/60 px-5 py-4 sm:grid-cols-2 sm:gap-y-4 sm:px-7">
+          <Slider
+            label="Customers pay in"
+            value={inputs.collectionDays}
+            onChange={set("collectionDays")}
+            min={15}
+            max={120}
+            step={5}
+            format={(v) => `${v} days`}
+          />
+          <Slider
+            label="You pay suppliers in"
+            value={inputs.supplierDays}
+            onChange={set("supplierDays")}
+            // 5, not 7: with a step of 5 the scale must pass through 30, or a
+            // visitor who touches this slider could never get back to it.
+            min={5}
+            max={90}
+            step={5}
+            format={(v) => `${v} days`}
+          />
+          <Slider
+            label="Your monthly sales"
+            value={inputs.monthlySales}
+            onChange={set("monthlySales")}
+            min={50_000}
+            max={2_000_000}
+            step={10_000}
+            format={(v) => compactUSD(v)}
+          />
+          <Slider
+            label="Cash in the bank today"
+            value={inputs.openingCash}
+            onChange={set("openingCash")}
+            min={0}
+            max={500_000}
+            step={5_000}
+            format={(v) => compactUSD(v)}
+          />
+        </div>
+        <p className="bg-ink-800/60 px-5 pb-4 text-[12px] leading-relaxed text-paper-300/70 sm:px-7">
+          Assumes 62% direct costs, overheads at 33% of sales, 3% monthly
+          growth and 5% VAT paid in week 9.
+        </p>
+      </details>
 
       <ForecastCapture inputs={inputs} low={low} />
 
-      <p className="border-t border-paper-100/10 px-5 py-3 text-[11.5px] leading-relaxed text-paper-300/60 sm:px-7">
-        <span className="sm:hidden">
-          A simplified illustration. Not financial advice.
-        </span>
-        <span className="hidden sm:inline">
-          A simplified model: 62% direct costs, overheads at 33% of sales,
-          3% monthly growth, 5% VAT paid in week 9. Not financial advice, and
-          not a full forecast — the course teaches you to build that.
-        </span>
+      <p className="border-t border-paper-100/10 px-5 py-3 text-[12px] leading-relaxed text-paper-300/70 sm:px-7">
+        {inputs.monthlySales === DEFAULTS.monthlySales &&
+        inputs.openingCash === DEFAULTS.openingCash
+          ? `Example business: ${formatUSD(DEFAULTS.monthlySales)} monthly sales, ${formatUSD(DEFAULTS.openingCash)} in the bank. `
+          : ""}
+        A simplified model, not financial advice.
       </p>
     </figure>
   );
@@ -790,11 +836,11 @@ function Slider({
       <div className="flex items-baseline justify-between gap-3 pb-1">
         <label
           htmlFor={id}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/60"
+          className="text-[13px] text-paper-300/80"
         >
           {label}
         </label>
-        <span className="tabular font-mono text-xs text-gold-400">
+        <span className="tabular text-[13px] font-medium text-gold-400">
           {format(value)}
         </span>
       </div>
@@ -897,7 +943,7 @@ function ForecastCapture({
             restart();
             setOpen(true);
           }}
-          className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-gold-400 underline decoration-gold-400/40 underline-offset-4 transition-colors hover:text-gold-200 hover:decoration-gold-200"
+          className="min-h-6 text-[14px] font-medium text-gold-400 underline decoration-gold-400/40 underline-offset-4 transition-colors hover:text-gold-200 hover:decoration-gold-200"
         >
           Email me this forecast →
         </button>
@@ -933,7 +979,7 @@ function ForecastCapture({
         <button
           type="submit"
           disabled={state === "sending"}
-          className="rounded-xs bg-gold-500 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-700 transition-colors hover:bg-gold-400 disabled:opacity-60"
+          className="btn-gold rounded-xs bg-gold-500 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-900 disabled:opacity-60"
         >
           {state === "sending" ? "Sending…" : "Send it"}
         </button>

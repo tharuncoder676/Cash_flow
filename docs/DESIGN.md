@@ -51,12 +51,12 @@ fear-based messaging — which removes almost every stock image a finance course
 would normally use. Rather than substitute weaker decoration, the visual
 interest comes from the subject itself:
 
-- **`ForecastModel.tsx`** — an interactive 13-week forecast. Three sliders
-  (collection days, supplier days, growth) drive a real weekly cash model. At
-  the defaults the business is profitable and still crosses zero at week 9 when
-  the quarterly VAT payment lands; shortening collections to 30 days keeps it
-  positive. It is the course's core argument, demonstrable in ten seconds, and
-  it is labelled as an illustration rather than advice.
+- **`ForecastModel.tsx`** — an interactive 13-week forecast built around one
+  question: how long do your customers take to pay? Four answers (30, 45, 60, 90
+  days) drive a real weekly cash model, with the result stated in words first. At
+  60 days the business is profitable and still runs out of cash in week 9, when
+  the quarterly VAT payment lands; at 30 days it never does. The visitor's own
+  figures sit one click deeper. It is labelled as an illustration, not advice.
 - **`CashCycleDiagram.tsx`** — the operating cash cycle drawn to scale. The
   70-day gap between paying suppliers and being paid is the Week 2 lesson.
 

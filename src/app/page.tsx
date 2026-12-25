@@ -82,8 +82,9 @@ export default function HomePage() {
         </svg>
         <Container width="wide" className="relative py-10 lg:py-14">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12">
-            {/* Copy ------------------------------------------------- */}
-            <div>
+            {/* Copy. Pinned to the top on desktop so it holds still when
+                the forecast beside it opens out. */}
+            <div className="lg:self-start lg:pt-20">
               <Eyebrow className="rise mb-5">
                 A four-week programme for owner-led SMEs
               </Eyebrow>
