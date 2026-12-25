@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ViewTransition } from "react";
-import ElectricBorder from "./ElectricBorder";
+import GoldFrame from "./GoldFrame";
 import { carl } from "@/content/course";
 
 /**
@@ -11,10 +11,7 @@ import { carl } from "@/content/course";
  * and lifts back to full colour on hover so the person is never hidden
  * behind an effect.
  *
- * The frame used to be two static gold corner rules, offset behind the
- * image. It is now the same gold hairline drawn live around the full edge —
- * the site's rule, rendered as a filament. The corner brackets were removed
- * rather than kept: two gold frames on one portrait competed with each other.
+ * The frame is one fine gold edge with light travelling slowly around it.
  *
  * Named for a view transition: going from the homepage to About, the small
  * portrait grows into the large one instead of one photo swapping for another.
@@ -31,7 +28,7 @@ export default function Portrait({
   return (
     <ViewTransition name="carl-portrait" share="morph" default="none">
     <figure className={`group relative ${className}`}>
-      <ElectricBorder color="#a87a2a" speed={1.1} chaos={0.12} thickness={2}>
+      <GoldFrame>
         <div
           className={`relative overflow-hidden rounded-xs bg-ink-800 ${
             size === "compact" ? "aspect-[4/5]" : "aspect-[3/4]"
@@ -57,7 +54,7 @@ export default function Portrait({
             className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-900/55 to-transparent"
           />
         </div>
-      </ElectricBorder>
+      </GoldFrame>
     </figure>
     </ViewTransition>
   );

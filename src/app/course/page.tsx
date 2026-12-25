@@ -8,7 +8,7 @@ import {
   SectionHeading,
 } from "@/components/primitives";
 import CurriculumExplorer from "@/components/CurriculumExplorer";
-import ElectricBorder from "@/components/ElectricBorder";
+import GoldFrame from "@/components/GoldFrame";
 import IntroVideo from "@/components/IntroVideo";
 import Mark from "@/components/Mark";
 import StickyEnrol from "@/components/StickyEnrol";
@@ -59,14 +59,14 @@ export default async function CoursePage() {
       <section className="bg-ink-700 py-16 text-paper-100 sm:py-24">
         <Container width="wide">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
-            <div data-reveal="up">
+            <div className="rise">
               <Eyebrow tone="cream" className="mb-6">
                 Founding cohort · {pricing.cohortCapacity} places
               </Eyebrow>
               <h1 className="font-display text-[2.6rem] leading-[1.12] tracking-[-0.03em] text-balance sm:text-5xl lg:text-[3.9rem]">
                 Build a 13-week forecast
                 <br className="hidden lg:block" />{" "}
-                <span className="italic text-gold-500">
+                <span className="foil foil-dark italic">
                   you actually trust.
                 </span>
               </h1>
@@ -97,9 +97,8 @@ export default async function CoursePage() {
 
             {/* Price card ------------------------------------------- */}
             <div
-              data-reveal="up"
-              style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-              className="lg:pt-4"
+              style={{ "--reveal-delay": "140ms" } as React.CSSProperties}
+              className="rise lg:pt-4"
             >
               <PriceCard seats={seats} cta={cta} />
             </div>
@@ -160,13 +159,13 @@ export default async function CoursePage() {
           title="What you’ll be able to do."
           lede="Four things, each of which survives contact with a busy month."
         />
-        <div className="mt-14 grid gap-px overflow-hidden rounded-xs bg-paper-100/10 sm:grid-cols-2">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {outcomes.map((o, i) => (
             <div
               key={o.n}
               data-reveal="up"
               style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
-              className="lift bg-ink-700 p-8 lg:p-10"
+              className="card-ink rounded-xs border border-paper-100/12 p-7 lg:p-9"
             >
               <span className="font-mono text-[11px] tracking-[0.2em] text-gold-500">
                 {o.n}
@@ -218,13 +217,13 @@ export default async function CoursePage() {
           title="Everything you get."
           lede="The templates are built from the models Carl uses with fractional CFO clients. They are yours to keep."
         />
-        <div className="mt-14 grid gap-px overflow-hidden rounded-xs bg-ink-700/12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {included.map((item, i) => (
             <div
               key={item.title}
               data-reveal="up"
               style={{ "--reveal-delay": `${(i % 4) * 60}ms` } as React.CSSProperties}
-              className="lift bg-paper-50 p-7"
+              className="card-lux rounded-xs border border-ink-700/10 bg-paper-50 p-6 lg:p-7"
             >
               <h3 className="font-display text-lg leading-snug text-ink-900">
                 {item.title}
@@ -277,7 +276,7 @@ export default async function CoursePage() {
             className="space-y-8"
           >
             {/* Suitability ------------------------------------------- */}
-            <div className="rounded-xs border-t-2 border-gold-600 bg-paper-50 p-7 sm:p-8">
+            <div className="card-lux rounded-xs border-t-2 border-gold-600 bg-paper-50 p-7 sm:p-8">
               <h3 className="font-display text-xl text-ink-900">
                 This is for you if…
               </h3>
@@ -444,9 +443,9 @@ export default async function CoursePage() {
           title="Everything else."
           align="center"
         />
-        <div className="mt-12 divide-y divide-ink-700/12 border-y border-ink-700/12">
+        <div className="mt-12 divide-y divide-ink-700/12 border-y border-ink-700/12" data-stagger>
           {faqs.map((faq) => (
-            <details key={faq.q} className="group py-5">
+            <details key={faq.q} className="faq group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left font-display text-xl text-ink-900 marker:hidden">
                 {faq.q}
                 <span
@@ -518,7 +517,7 @@ export default async function CoursePage() {
         cta={cta}
       />
 
-      <section className="bg-ink-900 py-24 sm:py-32">
+      <section className="band-ink grain bg-ink-800 py-24 sm:py-32">
         <Container width="narrow" className="text-center">
           <Eyebrow tone="cream" className="mb-7">
             {cohortStartLabel()}
@@ -552,7 +551,7 @@ function PriceCard({
   cta: EnrolCta;
 }) {
   return (
-    <div className="rounded-xs border border-paper-100/15 bg-ink-900/60 p-7 backdrop-blur-sm sm:p-8">
+    <div className="rounded-xs border border-paper-100/15 bg-ink-900/70 p-7 shadow-[inset_0_1px_0_rgba(232,188,108,0.35),0_40px_80px_-40px_rgba(5,14,36,0.95)] backdrop-blur-sm sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/65">
           {seats.tierLabel}
@@ -677,5 +676,5 @@ function FoundingTierCard({
     </div>
   );
 
-  return active ? <ElectricBorder>{card}</ElectricBorder> : card;
+  return active ? <GoldFrame>{card}</GoldFrame> : card;
 }

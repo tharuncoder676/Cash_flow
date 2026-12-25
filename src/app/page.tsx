@@ -54,7 +54,7 @@ export default function HomePage() {
       {/* ============================================================ */}
       {/* Hero                                                          */}
       {/* ============================================================ */}
-      <section className="relative overflow-hidden bg-paper-200">
+      <section className="relative overflow-hidden bg-paper-200 band-sand">
         {/* A single hairline grid, echoing ledger paper. No stock imagery. */}
         <div
           aria-hidden="true"
@@ -65,14 +65,26 @@ export default function HomePage() {
             backgroundSize: "88px 100%",
           }}
         />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 600"
+          preserveAspectRatio="none"
+          className="hero-curve pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+          fill="none"
+        >
+          <path
+            pathLength={1}
+            d="M0 588C320 584 560 572 665 470S900 40 1440 22"
+            className="stroke-gold-500/35"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
         <Container width="wide" className="relative py-10 lg:py-14">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12">
             {/* Copy ------------------------------------------------- */}
-            <div data-reveal="up">
-              <Eyebrow
-                className="mb-5"
-                data-reveal="fade"
-              >
+            <div>
+              <Eyebrow className="rise mb-5">
                 A four-week programme for owner-led SMEs
               </Eyebrow>
 
@@ -83,14 +95,13 @@ export default function HomePage() {
                 className="flex flex-col font-display text-[2.5rem] leading-[1.12] tracking-[-0.03em] text-balance text-ink-900 sm:text-[3.4rem] lg:text-[3.75rem]"
               >
                 <span className="block">
-                  <span className="block" data-reveal="mask">
+                  <span className="rise block">
                     <ProximityText text="Profitable on paper." />
                   </span>
                 </span>
                 <span className="block">
                   <span
-                    className="block italic text-gold-600"
-                    data-reveal="mask"
+                    className="rise block italic text-gold-600"
                     style={{ "--reveal-delay": "110ms" } as React.CSSProperties}
                   >
                     <ProximityText text="Tight on cash." />
@@ -99,16 +110,14 @@ export default function HomePage() {
               </h1>
 
               <p
-                className="mt-5 max-w-xl text-[17px] leading-[1.6] text-pretty text-ink-400 sm:text-[18px]"
-                data-reveal="up"
+                className="rise mt-5 max-w-xl text-[17px] leading-[1.6] text-pretty text-ink-400 sm:text-[18px]"
                 style={{ "--reveal-delay": "260ms" } as React.CSSProperties}
               >
                 {promise.core}
               </p>
 
               <div
-                className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
-                data-reveal="up"
+                className="rise mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
                 style={{ "--reveal-delay": "360ms" } as React.CSSProperties}
               >
                 <ButtonLink href="/course">See the programme</ButtonLink>
@@ -118,8 +127,7 @@ export default function HomePage() {
               </div>
 
               <div
-                className="mt-4"
-                data-reveal="up"
+                className="rise mt-4"
                 style={{ "--reveal-delay": "410ms" } as React.CSSProperties}
               >
                 <a
@@ -139,8 +147,7 @@ export default function HomePage() {
               </div>
 
               <dl
-                className="mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-ink-700/12 pt-5"
-                data-reveal="up"
+                className="rise mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-ink-700/12 pt-5"
                 style={{ "--reveal-delay": "460ms" } as React.CSSProperties}
               >
                 {[
@@ -172,7 +179,7 @@ export default function HomePage() {
             </div>
 
             {/* The model -------------------------------------------- */}
-            <div data-reveal="up" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
+            <div className="rise" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
               <ForecastModel />
             </div>
           </div>
@@ -189,7 +196,7 @@ export default function HomePage() {
           </Eyebrow>
           <h2 className="font-display text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-balance text-paper-100 sm:text-[2.45rem] lg:text-[2.85rem]">
             Profit and cash are different.{" "}
-            <span className="italic text-gold-400">Hear Carl explain why.</span>
+            <span className="foil foil-dark italic">Hear Carl explain why.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-[1.62] text-pretty text-paper-300/80 sm:text-[17px]">
             {introVideo.lede}
@@ -310,13 +317,13 @@ export default function HomePage() {
           lede="Each one is something you can do on the Monday after the course ends."
         />
 
-        <div className="mt-7 grid gap-px overflow-hidden rounded-xs bg-paper-100/10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {outcomes.map((o, i) => (
             <div
               key={o.n}
               data-reveal="up"
               style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
-              className="lift group relative bg-ink-700 p-5 transition-colors duration-300 hover:bg-ink-600 sm:p-6 lg:p-7"
+              className="card-ink rounded-xs border border-paper-100/12 p-6 lg:p-7"
             >
               <span className="font-mono text-[11px] tracking-[0.2em] text-gold-500">
                 {o.n}
@@ -345,12 +352,12 @@ export default function HomePage() {
         <div className="mt-7 grid gap-5 lg:grid-cols-2 lg:gap-8">
           <div
             data-reveal="up"
-            className="rounded-xs border-t-2 border-gold-600 bg-paper-50 p-5 sm:p-7"
+            className="card-lux rounded-xs border-t-2 border-gold-600 bg-paper-50 p-6 sm:p-8"
           >
             <h3 className="font-display text-2xl text-ink-900">
               This is for you if…
             </h3>
-            <ul className="mt-6 space-y-4">
+            <ul className="mt-6 space-y-4" data-stagger>
               {suitability.forYou.map((item) => (
                 <li key={item} className="flex gap-4">
                   <span
@@ -368,12 +375,12 @@ export default function HomePage() {
           <div
             data-reveal="up"
             style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-            className="rounded-xs border-t-2 border-ink-400/40 bg-paper-200/60 p-5 sm:p-7"
+            className="rounded-xs border-t-2 border-ink-400/40 bg-paper-100/70 p-6 sm:p-8"
           >
             <h3 className="font-display text-2xl text-ink-900">
               It isn’t for you if…
             </h3>
-            <ul className="mt-6 space-y-4">
+            <ul className="mt-6 space-y-4" data-stagger>
               {suitability.notForYou.map((item) => (
                 <li key={item} className="flex gap-4">
                   <span
@@ -430,7 +437,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <ol className="mt-7 space-y-px overflow-hidden rounded-xs bg-ink-700/10">
+        <ol className="week-line mt-9">
           {weeks
             .filter((w) => w.slug.startsWith("week"))
             .map((week, i) => (
@@ -438,8 +445,12 @@ export default function HomePage() {
                 key={week.slug}
                 data-reveal="up"
                 style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
-                className="glare group grid gap-3 bg-paper-100 px-6 py-5 transition-all duration-300 hover:bg-paper-50 hover:pl-8 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-8 sm:px-7 sm:py-6 lg:grid-cols-[150px_minmax(0,1fr)]"
+                className="group relative grid gap-2 border-b border-ink-700/10 py-6 pl-10 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-8 sm:py-7 sm:pl-12 lg:grid-cols-[140px_minmax(0,1fr)]"
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-8 z-10 h-3 w-3 rounded-full border-2 border-gold-600 bg-paper-100 transition-[background-color,box-shadow] duration-500 group-hover:bg-gold-500 group-hover:shadow-[0_0_0_6px_rgba(212,162,76,0.2)] sm:top-10"
+                />
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-700 sm:pt-2">
                   {week.label}
                 </span>
@@ -458,7 +469,7 @@ export default function HomePage() {
         {/* Founding Cohort Pricing Highlight ------------------------- */}
         <div
           data-reveal="up"
-          className="mt-10 rounded-xs border border-ink-700/12 bg-paper-50 p-6 sm:p-8"
+          className="card-lux mt-10 rounded-xs border border-ink-700/12 bg-paper-50 p-6 sm:p-8"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -553,7 +564,7 @@ export default function HomePage() {
           <ul
             data-reveal="up"
             style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-            className="divide-y divide-ink-700/10 rounded-xs border border-ink-700/12 bg-paper-50"
+            className="card-lux divide-y divide-ink-700/10 rounded-xs border border-ink-700/12 bg-paper-50"
           >
             {[
               "Do you know your current cash position without asking anyone?",
@@ -589,9 +600,9 @@ export default function HomePage() {
           title="Before you ask."
           align="center"
         />
-        <div className="mt-12 divide-y divide-ink-700/12 border-y border-ink-700/12">
+        <div className="mt-12 divide-y divide-ink-700/12 border-y border-ink-700/12" data-stagger>
           {faqs.slice(0, 4).map((faq) => (
-            <details key={faq.q} className="group py-5" data-reveal="up">
+            <details key={faq.q} className="faq group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left font-display text-xl text-ink-900 marker:hidden">
                 {faq.q}
                 <span

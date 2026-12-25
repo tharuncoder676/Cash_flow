@@ -21,7 +21,6 @@ const NAV = [
 /** The logo already links home, so the desktop bar leaves Home out. */
 const BAR_NAV = NAV.slice(1);
 
-
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -47,9 +46,9 @@ export default function SiteHeader() {
       // Named so page transitions leave it perfectly still: one stable
       // reference point while the content beneath it changes.
       style={{ viewTransitionName: "site-header" }}
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-500 ${
         scrolled
-          ? "border-b border-ink-700/10 bg-paper-100/85 backdrop-blur-md"
+          ? "border-b border-ink-700/10 bg-paper-100/90 shadow-[0_18px_40px_-32px_rgba(5,14,36,0.55)] backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
@@ -59,7 +58,12 @@ export default function SiteHeader() {
           className="brand-lockup group flex shrink-0 items-center gap-3 py-1 sm:gap-4"
           aria-label={`${site.name}, by ${site.parentBrand.name} — home`}
         >
-          <CashFlowMark className="h-11 w-auto sm:h-12" priority />
+          <CashFlowMark
+            className={`h-11 w-auto origin-left transition-transform duration-500 ease-[var(--ease-out-expo)] sm:h-12 ${
+              scrolled ? "scale-[0.92]" : ""
+            }`}
+            priority
+          />
 
           {/* Parent brand beside the CFM logo, large enough to read. Hidden
               only where the full navigation needs the room. */}
@@ -113,7 +117,7 @@ export default function SiteHeader() {
       {/* Reading progress — a thin gold rail under the header. */}
       <div
         aria-hidden="true"
-        className={`h-px origin-left bg-gold-600 transition-opacity duration-500 ${
+        className={`h-0.5 origin-left bg-gradient-to-r from-gold-600 to-gold-400 transition-opacity duration-500 ${
           scrolled ? "opacity-100" : "opacity-0"
         }`}
         style={{ transform: "scaleX(var(--scroll-progress, 0))" }}
@@ -134,8 +138,12 @@ export default function SiteHeader() {
           onClick={() => setOpen(false)}
         >
           <ul className="flex flex-col">
-            {NAV.map((item) => (
-              <li key={item.href} className="border-b border-ink-700/8">
+            {NAV.map((item, i) => (
+              <li
+                key={item.href}
+                className="rise border-b border-ink-700/8"
+                style={{ "--reveal-delay": `${i * 45}ms` } as React.CSSProperties}
+              >
                 <Link
                   href={item.href}
                   className="block py-4 font-display text-2xl font-semibold text-ink-900"

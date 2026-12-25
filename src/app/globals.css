@@ -116,15 +116,15 @@ body {
 .js-on [data-reveal] {
   opacity: 0;
   transition:
-    opacity 0.85s var(--ease-out-expo),
-    transform 0.85s var(--ease-out-expo),
+    opacity 0.9s var(--ease-out-soft),
+    transform 1.1s var(--ease-out-expo),
     clip-path 0.95s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
 /* Variants -------------------------------------------------------- */
-.js-on [data-reveal="up"]     { transform: translateY(22px); }
+.js-on [data-reveal="up"]     { transform: translateY(30px); }
 .js-on [data-reveal="fade"]   { transform: none; }
 .js-on [data-reveal="scale"]  { transform: scale(0.965) translateY(14px); }
 .js-on [data-reveal="left"]   { transform: translateX(-24px); }
@@ -140,6 +140,34 @@ body {
   opacity: 1;
   transform: none;
   clip-path: inset(-20% -20% -20% -20%);
+}
+
+/* Lists arrive one row after another rather than as a block. */
+.js-on [data-stagger] > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.9s var(--ease-out-expo);
+}
+.js-on [data-stagger].is-shown > * {
+  opacity: 1;
+  transform: none;
+}
+[data-stagger] > :nth-child(2) { transition-delay: 70ms; }
+[data-stagger] > :nth-child(3) { transition-delay: 140ms; }
+[data-stagger] > :nth-child(4) { transition-delay: 210ms; }
+[data-stagger] > :nth-child(5) { transition-delay: 280ms; }
+[data-stagger] > :nth-child(n + 6) { transition-delay: 350ms; }
+
+/* First-screen entrance. Pure CSS, so it plays on the first paint instead
+   of waiting for the script. */
+.rise {
+  animation: riseIn 1.1s var(--ease-out-expo) var(--reveal-delay, 0ms) both;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* A hairline that draws itself left-to-right as its section arrives. */
@@ -162,6 +190,17 @@ body {
   /* The drifting glow below scales past the band; unclipped it tinted the
      sections either side and let the whole page scroll sideways. */
   overflow: clip;
+  /* A gold hairline along the top edge, over navy that deepens downward. */
+  background-image:
+    linear-gradient(90deg, transparent, rgba(212, 162, 76, 0.6), transparent),
+    linear-gradient(
+      170deg,
+      var(--color-ink-600) 0%,
+      var(--color-ink-700) 38%,
+      var(--color-ink-800) 100%
+    );
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
 }
 .band-ink::before {
   content: "";
@@ -177,6 +216,13 @@ body {
 @keyframes drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to   { transform: translate3d(0, -2.5%, 0) scale(1.07); }
+}
+
+/* The cream bands get a soft pool of light instead of one flat tone. */
+.band-sand {
+  background-image:
+    radial-gradient(70% 90% at 88% 0%, rgba(253, 252, 248, 0.95), transparent 70%),
+    radial-gradient(60% 80% at 0% 100%, rgba(235, 226, 206, 0.75), transparent 70%);
 }
 
 /* Grain — one inline SVG, no network request. */
@@ -211,6 +257,183 @@ body {
   transition: transform 0.75s var(--ease-out-expo);
 }
 .btn-sheen:hover::after { transform: translateX(110%) skewX(-18deg); }
+
+/* Lit from above, with a fine bright edge; both press down when clicked. */
+.btn-gold,
+.btn-ink {
+  background-repeat: no-repeat;
+}
+.btn-gold {
+  background-image: linear-gradient(180deg, var(--color-gold-400), var(--color-gold-500));
+  box-shadow:
+    inset 0 1px 0 rgba(253, 252, 248, 0.45),
+    0 10px 24px -14px rgba(168, 122, 42, 0.8);
+}
+.btn-ink {
+  background-image: linear-gradient(180deg, var(--color-ink-600), var(--color-ink-800));
+  box-shadow:
+    inset 0 1px 0 rgba(253, 252, 248, 0.14),
+    0 10px 24px -14px rgba(5, 14, 36, 0.75);
+}
+@media (hover: hover) {
+  .btn-gold:hover {
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(253, 252, 248, 0.55),
+      0 18px 34px -14px rgba(168, 122, 42, 0.85);
+  }
+  .btn-ink:hover {
+    filter: brightness(1.18);
+    box-shadow:
+      inset 0 1px 0 rgba(253, 252, 248, 0.18),
+      0 18px 34px -14px rgba(5, 14, 36, 0.8);
+  }
+}
+.btn-gold:active,
+.btn-ink:active { scale: 0.985; }
+
+.btn-arrow { transition: transform 0.45s var(--ease-out-expo); }
+:hover > .btn-arrow { transform: translateX(4px); }
+
+/* Cards: soft layered depth, and a gold edge that draws itself on hover. */
+.card-lux,
+.card-ink {
+  position: relative;
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    box-shadow 0.6s var(--ease-out-expo),
+    border-color 0.4s ease;
+}
+.card-lux {
+  box-shadow:
+    0 1px 2px rgba(5, 14, 36, 0.04),
+    0 18px 40px -30px rgba(5, 14, 36, 0.35);
+}
+.card-ink {
+  background-image: linear-gradient(
+    160deg,
+    rgba(251, 248, 241, 0.075),
+    rgba(251, 248, 241, 0.02)
+  );
+}
+.card-lux::before,
+.card-ink::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-gold-600), var(--color-gold-400));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .card-lux:hover,
+  .card-ink:hover { transform: translateY(-5px); }
+  .card-lux:hover {
+    box-shadow:
+      0 2px 4px rgba(5, 14, 36, 0.05),
+      0 32px 56px -30px rgba(5, 14, 36, 0.42);
+  }
+  .card-ink:hover { box-shadow: 0 30px 56px -28px rgba(5, 14, 36, 0.95); }
+  .card-lux:hover::before,
+  .card-ink:hover::before { transform: scaleX(1); }
+}
+
+/* Gold foil for large italic display type. The light version stays between
+   gold-700 and gold-600 so it keeps its contrast on cream. */
+.foil {
+  color: var(--color-gold-600);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-gold-600) 20%,
+    var(--color-gold-700) 50%,
+    var(--color-gold-600) 80%
+  );
+  background-size: 220% 100%;
+  animation: foil 9s ease-in-out infinite alternate;
+}
+.foil-dark {
+  color: var(--color-gold-400);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-gold-500) 20%,
+    var(--color-gold-200) 50%,
+    var(--color-gold-500) 80%
+  );
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .foil {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* Italic descenders and overhangs are cut without a little room. */
+    padding: 0.08em 0.06em 0.14em 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+@keyframes foil {
+  from { background-position: 0% 0; }
+  to   { background-position: 100% 0; }
+}
+
+/* The four weeks hang from one line that fills with gold as you scroll. */
+.week-line { position: relative; }
+.week-line::before,
+.week-line::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2.4rem;
+  bottom: 2.4rem;
+  width: 1px;
+}
+.week-line::before { background: rgba(11, 30, 69, 0.14); }
+.week-line::after {
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-gold-400), var(--color-gold-600));
+  transform-origin: center top;
+}
+@supports (animation-timeline: view()) {
+  .week-line::after {
+    animation: weekFill linear both;
+    animation-timeline: view();
+    animation-range: entry 45% exit 15%;
+  }
+}
+@keyframes weekFill {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+/* Questions open and close smoothly. Browsers without ::details-content
+   simply open them at once. */
+.faq { interpolate-size: allow-keywords; }
+.faq::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height 0.5s var(--ease-out-expo),
+    opacity 0.4s ease,
+    content-visibility 0.5s allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+.faq summary { transition: color 0.3s ease; }
+.faq summary:hover,
+.faq[open] summary { color: var(--color-gold-700); }
+
+/* The faint cash curve drawn behind the opening screen. */
+.hero-curve path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: heroCurve 3.2s var(--ease-out-soft) 0.3s forwards;
+}
+@keyframes heroCurve { to { stroke-dashoffset: 0; } }
 
 /* Link underline that grows from the left. */
 .link-sweep {
@@ -336,74 +559,44 @@ body {
   }
 }
 
-/* Electric border — the glow layers that sit under the live canvas hairline.
-   The original uses oklch() relative-colour syntax off a single custom
-   property; these are written as explicit gold values so the frame renders
-   identically everywhere rather than silently falling back to nothing. */
-.electric-border {
+/* Gold frame — a fine gilt edge with light travelling slowly round it.
+   Reserved for Carl's portrait and the price tier that is on sale. */
+.gold-frame {
   position: relative;
-  border-radius: inherit;
-  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-xs);
+  box-shadow:
+    0 2px 6px -2px rgba(95, 66, 18, 0.22),
+    0 34px 64px -32px rgba(168, 122, 42, 0.55);
 }
-
-.eb-canvas-wrap {
+.gold-frame::after {
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  inset: -1px;
   z-index: 2;
-}
-.eb-canvas { display: block; }
-
-.eb-content {
-  position: relative;
-  border-radius: inherit;
-  z-index: 1;
-}
-
-.eb-layers {
-  position: absolute;
-  inset: 0;
+  padding: 2px;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 0;
-}
-.eb-glow-1,
-.eb-glow-2,
-.eb-bloom {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-.eb-glow-1 {
-  border: 1px solid rgba(168, 122, 42, 0.55);
-  filter: blur(1px);
-}
-.eb-glow-2 {
-  border: 1px solid rgba(212, 162, 76, 0.5);
-  filter: blur(4px);
-}
-/* The soft bloom that makes the frame feel lit rather than drawn. Kept low
-   on a cream page, where a heavy halo would read as a glow effect instead of
-   as a gold rule. */
-.eb-bloom {
-  z-index: -1;
-  transform: scale(1.06);
-  filter: blur(26px);
-  opacity: 0.28;
-  background: linear-gradient(
-    -30deg,
-    var(--color-gold-500),
-    transparent 55%,
+  background: conic-gradient(
+    from var(--seat-angle),
+    var(--color-gold-600),
+    var(--color-gold-500) 70deg,
+    var(--color-gold-200) 100deg,
+    var(--color-gold-500) 130deg,
+    var(--color-gold-600) 200deg,
     var(--color-gold-600)
   );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: seat-orbit 10s linear infinite;
 }
-
-/* On the navy band the frame can carry more light without going garish. */
-.band-ink .eb-bloom { opacity: 0.42; }
 
 /* Gradual blur — content dissolves as it passes under the enrolment bar
    instead of being cut by a hard edge. Stacked layers, each blurring more
@@ -519,7 +712,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .js-on [data-reveal],
-  .js-on [data-draw-line] {
+  .js-on [data-draw-line],
+  .js-on [data-stagger] > * {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
@@ -528,8 +722,24 @@ body {
   .btn-sheen::after { display: none; }
   .glare::after { display: none; }
   .seat-live::before { animation: none; }
-  /* The electric frame stops moving in JS; the bloom is calmed here too. */
-  .eb-bloom { opacity: 0.2; }
+  .gold-frame::after,
+  .rise,
+  .foil,
+  .week-line::after { animation: none; }
+  .hero-curve path { animation: none; stroke-dashoffset: 0; }
+  .card-lux:hover,
+  .card-ink:hover { transform: none; }
+}
+
+/* Printing never scrolls, so nothing may stay waiting for a reveal. */
+@media print {
+  .js-on [data-reveal],
+  .js-on [data-draw-line],
+  .js-on [data-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
 }
 
 /* Numeric tables and forecast figures align on the decimal. */
@@ -651,7 +861,13 @@ body {
 
 /* Magnetic buttons spring back when the pointer leaves their reach. */
 [data-magnetic] {
-  transition: translate 0.45s var(--ease-spring);
+  /* Lists the hover properties too: this rule replaces the button's own
+     transition, and without them the hover colour and shadow snapped. */
+  transition:
+    translate 0.5s var(--ease-spring),
+    scale 0.2s ease,
+    filter 0.3s ease,
+    box-shadow 0.4s var(--ease-out-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

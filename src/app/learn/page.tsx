@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function LearnPage() {
   return (
-    <div className="bg-paper-200">
+    <div className="band-sand bg-paper-200">
       <Container width="default" className="py-16 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow className="mb-6">Course area</Eyebrow>

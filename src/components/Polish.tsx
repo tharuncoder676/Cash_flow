@@ -53,7 +53,16 @@ export default function Polish() {
     const RANGE = 90; // px beyond the button where the pull begins
     const PULL = 0.22; // fraction of the offset the button travels
 
+    let frame = 0;
     const onPointerMove = (event: PointerEvent) => {
+      // At most one pass per painted frame, however fast the mouse reports.
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        pull(event);
+      });
+    };
+    const pull = (event: PointerEvent) => {
       for (const el of magnets) {
         const r = el.getBoundingClientRect();
         const cx = r.left + r.width / 2;
@@ -81,6 +90,7 @@ export default function Polish() {
         band.classList.remove("has-spot");
       });
       window.removeEventListener("pointermove", onPointerMove);
+      if (frame) cancelAnimationFrame(frame);
       magnets.forEach((el) => {
         el.style.translate = "";
       });

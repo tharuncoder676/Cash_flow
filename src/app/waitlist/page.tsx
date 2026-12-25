@@ -17,7 +17,7 @@ export default async function WaitlistPage() {
   const { seats, known } = await loadSeats();
 
   return (
-    <div className="bg-paper-200">
+    <div className="band-sand bg-paper-200">
       <Container width="default" className="py-16 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow className="mb-6">

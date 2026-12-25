@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 
 export default function DiagnosticPage() {
   return (
-    <div className="bg-paper-200">
+    <div className="band-sand bg-paper-200">
       <Container width="default" className="py-16 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow className="mb-6">Free · no payment needed</Eyebrow>
           <h1 className="font-display text-[2.5rem] leading-[1.12] tracking-[-0.025em] text-balance text-ink-900 sm:text-5xl">
             How much of your cash
             <br className="hidden sm:block" />{" "}
-            <span className="italic text-gold-600">can you actually see?</span>
+            <span className="foil italic">can you actually see?</span>
           </h1>
           <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-pretty text-ink-400">
             {questions.length} questions, about four minutes. You get your

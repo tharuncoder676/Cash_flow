@@ -445,11 +445,11 @@ export const scopeBoundary = {
 /* ------------------------------------------------------------------ */
 
 export const reframe = {
-  eyebrow: "Before you decide you're bad at this",
+  eyebrow: "Before you decide you’re bad at this",
   title: "You are not bad with numbers.",
   body: [
     "Nobody sits an owner down and teaches them to read cash. You were taught to sell, to build, to hire, to survive a bad quarter. The finance arrived as a monthly report written for somebody else, in a language nobody translated.",
-    "So when the bank balance contradicts the profit figure, it feels like a personal failing. It isn't. It is a gap in what you were shown — and it closes faster than you would expect, because there are only a handful of ideas that matter.",
+    "So when the bank balance contradicts the profit figure, it feels like a personal failing. It isn’t. It is a gap in what you were shown — and it closes faster than you would expect, because there are only a handful of ideas that matter.",
   ],
   objections: [
     {
@@ -457,11 +457,11 @@ export const reframe = {
       a: "Good — keep them. They tell you what happened. This teaches you to see what is about to happen, which is a different job and not one most accountants are engaged to do.",
     },
     {
-      q: "“I don't have time for a course.”",
+      q: "“I don’t have time for a course.”",
       a: "Approximately 2½ hours per week, including one 60–75-minute live session, for four weeks. If cash visibility is costing you one bad decision a quarter, the arithmetic is not close.",
     },
     {
-      q: "“I'm not a numbers person.”",
+      q: "“I’m not a numbers person.”",
       a: "There is no such thing. There are people who were shown how to read a cash cycle and people who were not. Four weeks moves you from the second group to the first.",
     },
   ],

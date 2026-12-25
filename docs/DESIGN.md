@@ -74,7 +74,15 @@ supplier timing produce the same 70-day gap the diagram draws.
 
 ## Motion
 
-One pattern: `data-reveal` fades content up as it enters view
-(`Reveal.tsx`). CSS hides those elements only once the script runs, so with
-JavaScript disabled the page renders fully visible. `prefers-reduced-motion`
-disables it, along with every other transition, via `globals.css`.
+All of it lives in `globals.css`; `Motion.tsx` only marks what has arrived.
+
+- `.rise` — first-screen entrance, pure CSS, plays on first paint.
+- `data-reveal` / `data-stagger` — blocks and list rows ease in on scroll. The
+  attribute is removed afterwards so the element's own hover styles apply.
+- `.card-lux`, `.card-ink` — lift and draw a gold edge on hover.
+- `.week-line` — the four weeks' line fills with gold on scroll.
+- `.gold-frame` — the slow gilt edge on Carl's portrait and the current tier.
+- `.faq` — questions open and close smoothly.
+
+With JavaScript off the page renders fully visible, and
+`prefers-reduced-motion` switches every one of these off.

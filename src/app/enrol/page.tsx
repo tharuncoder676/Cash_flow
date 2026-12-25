@@ -39,7 +39,7 @@ export default async function EnrolPage() {
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
 
   return (
-    <div className="bg-paper-200">
+    <div className="band-sand bg-paper-200">
       <Container width="wide" className="py-14 sm:py-20">
         <div className="mb-10">
           <Eyebrow className="mb-4">

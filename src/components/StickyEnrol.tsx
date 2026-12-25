@@ -106,7 +106,7 @@ export default function StickyEnrol({
           <SiteLink
             href={cta.href}
             tabIndex={visible ? 0 : -1}
-            className="btn-sheen inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xs bg-gold-500 px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-700 transition-colors duration-300 hover:bg-gold-400 sm:px-7"
+            className="btn-sheen btn-gold inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xs bg-gold-500 px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-[filter,box-shadow] duration-300 sm:px-7"
           >
             {cta.shortLabel}
           </SiteLink>

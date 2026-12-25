@@ -91,8 +91,8 @@ const buttonSizes = {
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "btn-sheen bg-ink-700 text-paper-100 hover:bg-ink-900 hover:shadow-[0_12px_32px_-12px_rgba(5,14,36,0.6)] hover:-translate-y-0.5",
-  gold: "btn-sheen bg-gold-500 text-ink-700 hover:bg-gold-400 hover:shadow-[0_12px_32px_-12px_rgba(168,122,42,0.65)] hover:-translate-y-0.5",
+    "btn-sheen btn-ink bg-ink-700 text-paper-100 hover:-translate-y-0.5",
+  gold: "btn-sheen btn-gold bg-gold-500 text-ink-900 hover:-translate-y-0.5",
   ghost:
     "border border-ink-700/25 text-ink-700 hover:border-ink-700/60 hover:bg-ink-700/[0.04] hover:-translate-y-0.5",
   onDark:
@@ -146,6 +146,18 @@ export function ButtonLink({
   return (
     <SiteLink href={href} className={classes} {...magnetic} {...rest}>
       {children}
+      {size === "md" && (variant === "primary" || variant === "gold") && (
+        <svg
+          viewBox="0 0 16 10"
+          aria-hidden="true"
+          className="btn-arrow h-2.5 w-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="M0 5h14M10.5 1.5 14 5l-3.5 3.5" />
+        </svg>
+      )}
     </SiteLink>
   );
 }
@@ -196,7 +208,7 @@ export function Section({
 }) {
   const tones = {
     paper: "bg-paper-100 text-ink-800",
-    sand: "bg-paper-200 text-ink-800",
+    sand: "bg-paper-200 text-ink-800 band-sand",
     // band-ink adds a slow radial drift; grain stops the large navy
     // areas from banding on wide screens.
     ink: "bg-ink-700 text-paper-100 band-ink grain",
@@ -241,7 +253,17 @@ export function SectionHeading({
         align === "center" && "mx-auto text-center",
         className,
       )}
+      data-reveal="up"
     >
+      <span
+        aria-hidden="true"
+        data-draw-line
+        className={cx(
+          "mb-5 block h-0.5 w-10 bg-gradient-to-r",
+          dark ? "from-gold-500 to-gold-400" : "from-gold-600 to-gold-500",
+          align === "center" && "mx-auto",
+        )}
+      />
       {eyebrow && (
         <Eyebrow tone={dark ? "cream" : "gold"} className="mb-5">
           {eyebrow}

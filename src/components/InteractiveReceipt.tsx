@@ -129,7 +129,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
       {/* 1. SKEUOMORPHIC 3D PILL DISPENSER BAR (EXACT DESIGN MATCH)                 */}
       {/* ========================================================================= */}
       <div className="relative mx-auto w-full max-w-[480px] z-30">
-        <div className="relative h-15 sm:h-16 w-full rounded-full bg-gradient-to-b from-[#1C2638] via-[#0E1626] to-[#040812] px-5 py-2 shadow-[0_22px_45px_-8px_rgba(4,8,18,0.7),0_8px_16px_rgba(0,0,0,0.4),inset_0_1px_1.5px_rgba(255,255,255,0.22)] border border-slate-700/60 flex items-center justify-between">
+        <div className="relative h-15 sm:h-16 w-full rounded-full bg-gradient-to-b from-ink-600 via-ink-800 to-ink-900 px-5 py-2 shadow-[0_22px_45px_-8px_rgba(4,8,18,0.7),0_8px_16px_rgba(0,0,0,0.4),inset_0_1px_1.5px_rgba(255,255,255,0.22)] border border-ink-400/50 flex items-center justify-between">
           
           {/* Subtle Top Specular Curved Highlight */}
           <div className="absolute top-1.5 inset-x-12 h-[1.5px] bg-gradient-to-r from-transparent via-white/35 to-transparent rounded-full pointer-events-none" />
@@ -139,8 +139,8 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
             <span
               className={`h-4 w-1.5 rounded-full transition-all duration-300 ${
                 isPrinting
-                  ? "bg-emerald-400 shadow-[0_0_14px_#34d399,0_0_4px_#10b981] animate-pulse"
-                  : "bg-emerald-500 shadow-[0_0_8px_#10b981]"
+                  ? "bg-signal-ok-dark shadow-[0_0_14px_var(--color-signal-ok-dark)] animate-pulse"
+                  : "bg-signal-ok-dark shadow-[0_0_8px_var(--color-signal-ok)]"
               }`}
             />
           </div>
@@ -152,7 +152,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
               {Array.from({ length: 28 }).map((_, i) => (
                 <span
                   key={i}
-                  className="h-[1.5px] w-1.5 bg-slate-300 rounded-xs"
+                  className="h-[1.5px] w-1.5 bg-paper-300 rounded-xs"
                 />
               ))}
             </div>
@@ -160,7 +160,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
 
           {/* Right: Dim Status Pip */}
           <div className="shrink-0 flex items-center justify-center">
-            <span className="h-4 w-1.5 rounded-full bg-slate-700/70 border-t border-white/10" />
+            <span className="h-4 w-1.5 rounded-full bg-ink-400/60 border-t border-white/10" />
           </div>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
       <div className="relative z-20 -mt-6 pt-6 overflow-hidden">
         <div
           key={feedKey}
-            className="animate-thermal-feed receipt-serrated-top mx-auto w-full max-w-[420px] bg-[#FCFAF5] text-ink-900 shadow-[0_25px_50px_rgba(15,23,42,0.2)] border-x border-b border-ink-900/15"
+            className="animate-thermal-feed receipt-serrated-top mx-auto w-full max-w-[420px] bg-paper-50 text-ink-900 shadow-[0_25px_50px_rgba(15,23,42,0.2)] border-x border-b border-ink-900/15"
             style={{
               filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.14))",
             }}
@@ -399,7 +399,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
             href={whatsappUrl(`Hi Carl — I have just completed payment for ${site.name} (Ref: ${data.orderId}).`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-700 hover:text-emerald-600 underline underline-offset-4 font-semibold"
+            className="text-signal-ok hover:text-ink-900 underline underline-offset-4 font-semibold"
           >
             WhatsApp Carl
           </a>

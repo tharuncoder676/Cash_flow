@@ -38,8 +38,8 @@ export default function FaqPage() {
         }}
       />
 
-      <section className="bg-paper-200 py-16 sm:py-20">
-        <Container width="narrow">
+      <section className="band-sand bg-paper-200 py-16 sm:py-20">
+        <Container width="narrow" className="rise">
           <Eyebrow className="mb-6">Questions</Eyebrow>
           <h1 className="font-display text-[2.6rem] leading-[1.12] tracking-[-0.025em] text-ink-900 sm:text-5xl">
             Frequently asked questions
@@ -71,7 +71,7 @@ export default function FaqPage() {
       <Section tone="paper" width="narrow">
         <dl className="divide-y divide-ink-700/12 border-y border-ink-700/12">
           {faqs.map((faq) => (
-            <div key={faq.q} className="py-7">
+            <div key={faq.q} className="py-7" data-reveal="up">
               <dt className="font-display text-[1.4rem] leading-snug text-ink-900">
                 {faq.q}
               </dt>
@@ -82,7 +82,7 @@ export default function FaqPage() {
           ))}
         </dl>
 
-        <div className="mt-14 rounded-xs border border-ink-700/15 bg-paper-50 p-8 text-center sm:p-10">
+        <div className="card-lux mt-14 rounded-xs border border-ink-700/15 bg-paper-50 p-8 text-center sm:p-10">
           <h2 className="font-display text-2xl text-ink-900">
             Still deciding?
           </h2>

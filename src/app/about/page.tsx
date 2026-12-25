@@ -22,14 +22,14 @@ export default function AboutPage() {
     <>
       {/* Hero — portrait leads, because instructor trust is the whole
           job of this page. */}
-      <section className="bg-paper-200 py-16 sm:py-24">
+      <section className="band-sand bg-paper-200 py-16 sm:py-24">
         <Container width="default">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
-            <div data-reveal="scale" className="mx-auto w-full max-w-[340px] lg:mx-0 lg:max-w-none">
+            <div className="rise mx-auto w-full max-w-[340px] lg:mx-0 lg:max-w-none">
               <Portrait priority />
             </div>
 
-            <div data-reveal="up" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
+            <div className="rise" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
               <Eyebrow className="mb-6">The instructor</Eyebrow>
               <h1 className="font-display text-[2.8rem] leading-[1.12] tracking-[-0.03em] text-ink-900 sm:text-5xl lg:text-[3.8rem]">
                 {carl.name}
@@ -61,19 +61,22 @@ export default function AboutPage() {
       </section>
 
       <Section tone="paper" width="narrow">
-        <div className="space-y-6 text-[17px] leading-relaxed text-ink-400">
+        <div data-stagger className="space-y-6 text-[17px] leading-relaxed text-ink-400">
           {carl.bio.map((para) => (
             <p key={para.slice(0, 30)}>{para}</p>
           ))}
         </div>
 
-        <div className="mt-14 grid gap-px overflow-hidden rounded-xs bg-ink-700/12 sm:grid-cols-3">
+        <div className="mt-14 grid gap-4 sm:grid-cols-3">
           {[
             ["MBA", "Master of Business Administration"],
             ["FCMA", "Fellow, Chartered Institute of Management Accountants"],
             ["CGMA", "Chartered Global Management Accountant"],
           ].map(([short, long]) => (
-            <div key={short} className="bg-paper-50 p-7">
+            <div
+              key={short}
+              className="card-lux rounded-xs border border-ink-700/10 bg-paper-50 p-6"
+            >
               <p className="font-display text-2xl text-ink-900">{short}</p>
               <p className="mt-2.5 text-[14px] leading-relaxed text-ink-400">
                 {long}

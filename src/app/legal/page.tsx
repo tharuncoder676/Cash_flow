@@ -24,7 +24,7 @@ export default function LegalIndexPage() {
   return (
     <div className="bg-paper-100 min-h-screen">
       {/* Header Banner */}
-      <section className="border-b border-ink-700/10 bg-paper-200 py-16 sm:py-20">
+      <section className="border-b border-ink-700/10 band-sand bg-paper-200 py-16 sm:py-20">
         <Container width="narrow">
           <Eyebrow className="mb-5">Policies & Compliance</Eyebrow>
           <h1 className="font-display text-[2.5rem] leading-[1.12] tracking-[-0.025em] text-ink-900 sm:text-[3.2rem]">
