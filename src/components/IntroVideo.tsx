@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import SiteLink from "./SiteLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { carl, introVideo } from "@/content/course";
 
@@ -240,12 +240,12 @@ export default function IntroVideo({
                 See how the four weeks work in detail.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link
+                <SiteLink
                   href={endCta.href}
                   className="btn-sheen inline-flex items-center justify-center rounded-xs bg-gold-500 px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-400"
                 >
                   {endCta.label}
-                </Link>
+                </SiteLink>
                 <button
                   type="button"
                   onClick={() => playFrom(0)}

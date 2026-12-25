@@ -4,12 +4,14 @@ import {
   NO_STORE_HEADERS,
   RequestBodyError,
   clientIp,
+  describeError,
   isJsonContentType,
   isSameOrigin,
   rateLimit,
   readJsonBody,
   sanitizeContextObject,
   sanitizeString,
+  stripFormulaPrefix,
 } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -27,7 +29,7 @@ const MIN_FILL_MS = 1_200;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
 
 function clean(value: unknown, max = 120): string | null {
-  return sanitizeString(value, max);
+  return stripFormulaPrefix(sanitizeString(value, max));
 }
 
 export async function POST(request: Request) {
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const globalLimited = rateLimit("leads:global", 80, 10 * 60_000);
+  const globalLimited = rateLimit("leads:global", 600, 10 * 60_000);
   if (!globalLimited.ok) {
     return NextResponse.json(
       { error: "We are busy right now. Please try again in a few minutes." },
@@ -156,7 +158,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   } catch (err) {
-    console.error("[leads] failed to record", err);
+    console.error("[leads] failed to record —", describeError(err));
     return NextResponse.json(
       { error: "We couldn’t save that. Please try again." },
       { status: 500, headers: NO_STORE_HEADERS },

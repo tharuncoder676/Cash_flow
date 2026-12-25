@@ -14,7 +14,7 @@ import Mark from "@/components/Mark";
 import StickyEnrol from "@/components/StickyEnrol";
 import ContactBand from "@/components/ContactBand";
 import Odometer from "@/components/Odometer";
-import { countEnrolments } from "@/lib/enrolments";
+import { loadSeats } from "@/lib/seats";
 import {
   cohortStartLabel,
   enrolCta,
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CoursePage() {
-  const seats = resolveSeats(await countEnrolments());
-  const cta = enrolCta(seats, paymentsConfigured());
+  const { seats, known } = await loadSeats();
+  const cta = enrolCta(seats, known && paymentsConfigured());
 
   return (
     <>

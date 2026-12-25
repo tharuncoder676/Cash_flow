@@ -1,7 +1,12 @@
 import "server-only";
 import { carl, contact, curriculumPdf, site } from "@/content/course";
 import { isValidEmail } from "@/lib/leads";
-import { escapeHtml, sanitizeHtmlFragment, stripCrlf } from "@/lib/security";
+import {
+  describeError,
+  escapeHtml,
+  sanitizeHtmlFragment,
+  stripCrlf,
+} from "@/lib/security";
 import { getSiteUrl } from "@/lib/stripe";
 
 /**
@@ -146,6 +151,8 @@ export async function sendEnrolmentConfirmationEmail(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        // Resend drops a repeat, so a retry cannot send a second welcome.
+        "Idempotency-Key": `welcome/${stripCrlf(props.enrolmentId)}`,
       },
       body: JSON.stringify({
         from: getFromAddress(),
@@ -159,8 +166,8 @@ export async function sendEnrolmentConfirmationEmail(
     });
 
     if (!res.ok) {
-      const errorText = await res.text();
-      console.error("[email] Resend API error:", res.status, errorText);
+      // Status only: the response body can repeat the recipient's address.
+      console.error("[email] Resend API error:", res.status);
       return { success: false, error: `Resend HTTP ${res.status}` };
     }
 
@@ -168,8 +175,45 @@ export async function sendEnrolmentConfirmationEmail(
     console.info(`[email] Welcome email delivered (ID: ${data.id ?? "unknown"})`);
     return { success: true, id: data.id };
   } catch (err) {
-    console.error("[email] Failed to send welcome email:", err);
+    console.error("[email] Failed to send welcome email —", describeError(err));
     return { success: false, error: "Dispatch failed" };
+  }
+}
+
+/**
+ * Tells the site owner about a payment that needs a person to look at it.
+ *
+ * Holds Stripe references only, never customer details: those are one click
+ * away in the Stripe dashboard, behind its login. Never throws, because an
+ * alert that fails must not change how the payment itself is handled.
+ */
+export async function sendPaymentAlert(
+  reason: string,
+  reference: string,
+): Promise<void> {
+  console.error(`[payment-alert] ${reason} — ${reference}`);
+  const apiKey = getApiKey();
+  if (!apiKey) return;
+
+  try {
+    const res = await fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `alert/${reference}/${reason}`.slice(0, 256),
+      },
+      body: JSON.stringify({
+        from: getFromAddress(),
+        to: [contact.email],
+        subject: stripCrlf(`Payment needs review — ${reason}`),
+        text: `${reason}\n\nStripe reference: ${reference}\n\nOpen the Stripe dashboard and search for this reference.`,
+      }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) console.error("[payment-alert] email failed:", res.status);
+  } catch (err) {
+    console.error("[payment-alert] email failed —", describeError(err));
   }
 }
 
@@ -187,7 +231,10 @@ export async function sendEmailBroadcast(props: {
   }
 
   const safeSubject = stripCrlf(props.subject).slice(0, 200);
-  const safeHtml = sanitizeHtmlFragment(props.htmlContent);
+  // The consent wording promises an unsubscribe in every email.
+  const unsubscribe = `mailto:${contact.email}?subject=Unsubscribe`;
+  const safeHtml = `${sanitizeHtmlFragment(props.htmlContent)}
+<p style="margin-top:32px;font-size:12px;color:#5b6788">${escapeHtml(site.name)} · <a href="${escapeHtml(unsubscribe)}">Unsubscribe</a></p>`;
   const validRecipients = props.recipients.filter((r) => isValidEmail(r));
 
   let sent = 0;
@@ -206,6 +253,7 @@ export async function sendEmailBroadcast(props: {
           to: [recipient],
           subject: safeSubject,
           html: safeHtml,
+          headers: { "List-Unsubscribe": `<${unsubscribe}>` },
         }),
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });

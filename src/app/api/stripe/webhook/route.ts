@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, isLiveDeployment, stripeMode } from "@/lib/stripe";
 import {
+  countEnrolments,
   recordEnrolment,
   revokeEnrolmentByPaymentIntent,
 } from "@/lib/enrolments";
-import { sendEnrolmentConfirmationEmail } from "@/lib/email";
+import { sendEnrolmentConfirmationEmail, sendPaymentAlert } from "@/lib/email";
 import { isValidEmail } from "@/lib/leads";
 import { toMinorUnits, type Tier } from "@/lib/pricing";
 import { pricing } from "@/content/course";
 import {
   NO_STORE_HEADERS,
   RequestBodyError,
+  describeError,
   isValidStripeSessionId,
   readRawBody,
   sanitizeString,
@@ -37,6 +39,38 @@ function minExpectedMinorForTier(tier: Tier): number {
     case "founding_cohort":
     case "standard":
       return toMinorUnits(pricing.foundingCohort.amount);
+  }
+}
+
+function idOf(ref: string | { id: string } | null | undefined): string | null {
+  return typeof ref === "string" ? ref : (ref?.id ?? null);
+}
+
+/**
+ * Whether the money has already gone back, asked of Stripe directly.
+ *
+ * Stripe does not deliver events in order, and retries can arrive days later.
+ * If `charge.refunded` lands first there is no enrolment to revoke yet, and
+ * the late "completed" event would then grant a place that was refunded.
+ */
+async function isAlreadyReversed(paymentIntentId: string): Promise<boolean> {
+  try {
+    const intent = await getStripe().paymentIntents.retrieve(paymentIntentId, {
+      expand: ["latest_charge"],
+    });
+    const charge = intent.latest_charge;
+    return Boolean(charge && typeof charge !== "string" && charge.refunded);
+  } catch (err) {
+    // A restricted key may lack read access here. The event is signed and says
+    // paid, so honour it rather than lock out every buyer. Anything else
+    // (network, Stripe outage) is thrown so that Stripe retries.
+    if ((err as { type?: string }).type === "StripePermissionError") {
+      console.warn(
+        "[webhook] key cannot read PaymentIntents/Charges — refund check skipped",
+      );
+      return false;
+    }
+    throw err;
   }
 }
 
@@ -83,11 +117,18 @@ export async function POST(request: Request) {
   try {
     event = getStripe().webhooks.constructEvent(payload, signature, secret);
   } catch (err) {
-    console.error("[webhook] signature verification failed", err);
+    console.error("[webhook] signature verification failed —", (err as Error).name);
     return NextResponse.json(
       { error: "invalid signature" },
       { status: 400, headers: NO_STORE_HEADERS },
     );
+  }
+
+  // A test-mode event must never create or revoke a real place.
+  const expectedLive = isLiveDeployment() || stripeMode() === "live";
+  if (event.livemode !== expectedLive) {
+    console.warn(`[webhook] ignoring ${event.type}: wrong Stripe mode`);
+    return NextResponse.json({ received: true }, { headers: NO_STORE_HEADERS });
   }
 
   try {
@@ -118,9 +159,7 @@ export async function POST(request: Request) {
 
         const currency = (session.currency ?? "").toUpperCase();
         if (currency !== pricing.currency.toUpperCase()) {
-          console.error(
-            `[webhook] currency mismatch on session ${session.id}: expected ${pricing.currency}, got ${currency}`,
-          );
+          await sendPaymentAlert("Paid in an unexpected currency; no place granted", session.id);
           break;
         }
 
@@ -131,17 +170,21 @@ export async function POST(request: Request) {
         const amountMinor = session.amount_total ?? 0;
         const minAmount = minExpectedMinorForTier(tier);
         if (!Number.isInteger(amountMinor) || amountMinor < minAmount) {
-          console.error(
-            `[webhook] underpayment/amount anomaly on session ${session.id}: received ${amountMinor}, expected >= ${minAmount}`,
-          );
+          await sendPaymentAlert("Paid less than the price; no place granted", session.id);
           break;
         }
 
         const rawEmail =
           session.customer_details?.email ?? session.customer_email ?? "";
         if (!isValidEmail(rawEmail)) {
-          console.error(
-            `[webhook] session ${session.id} missing valid customer email — manual review required`,
+          await sendPaymentAlert("Paid without a usable email; no place granted", session.id);
+          break;
+        }
+
+        const paymentIntentId = idOf(session.payment_intent);
+        if (paymentIntentId && (await isAlreadyReversed(paymentIntentId))) {
+          console.warn(
+            `[webhook] session ${session.id} was already refunded — no access granted`,
           );
           break;
         }
@@ -154,16 +197,23 @@ export async function POST(request: Request) {
           amountMinor,
           currency,
           stripeSessionId: session.id,
-          stripePaymentIntentId:
-            typeof session.payment_intent === "string"
-              ? session.payment_intent
-              : (session.payment_intent?.id ?? null),
+          stripePaymentIntentId: paymentIntentId,
         });
 
         if (created) {
           console.info(
             `[webhook] enrolled ${enrolment.id} (${enrolment.tier}, ${enrolment.currency} ${enrolment.amountMinor / 100})`,
           );
+
+          // Two people can be paying for the last place at once. Whoever paid
+          // keeps the record; a person decides who to refund.
+          try {
+            if ((await countEnrolments()) > pricing.cohortCapacity) {
+              await sendPaymentAlert("Cohort oversold; refund or move this buyer", session.id);
+            }
+          } catch (countErr) {
+            console.error("[webhook] oversell check failed —", describeError(countErr));
+          }
 
           try {
             await sendEnrolmentConfirmationEmail({
@@ -176,8 +226,8 @@ export async function POST(request: Request) {
             });
           } catch (emailErr) {
             console.error(
-              "[webhook] Failed to dispatch welcome email",
-              emailErr,
+              "[webhook] Failed to dispatch welcome email —",
+              describeError(emailErr),
             );
           }
         }
@@ -200,10 +250,7 @@ export async function POST(request: Request) {
           break;
         }
 
-        const paymentIntentId =
-          typeof charge.payment_intent === "string"
-            ? charge.payment_intent
-            : (charge.payment_intent?.id ?? null);
+        const paymentIntentId = idOf(charge.payment_intent);
         if (!paymentIntentId) {
           console.warn(`[webhook] refund ${charge.id} has no payment intent`);
           break;
@@ -220,19 +267,14 @@ export async function POST(request: Request) {
 
       case "charge.dispute.created": {
         const dispute = event.data.object;
-        console.warn(
-          `[webhook] DISPUTE OPENED (${dispute.id}, reason=${dispute.reason}, status=${dispute.status})`,
-        );
+        await sendPaymentAlert("Card dispute opened; reply in Stripe before the deadline", dispute.id);
         break;
       }
 
       case "charge.dispute.closed": {
         const dispute = event.data.object;
         if (dispute.status === "lost") {
-          const paymentIntentId =
-            typeof dispute.payment_intent === "string"
-              ? dispute.payment_intent
-              : (dispute.payment_intent?.id ?? null);
+          const paymentIntentId = idOf(dispute.payment_intent);
           if (paymentIntentId) {
             const revoked =
               await revokeEnrolmentByPaymentIntent(paymentIntentId);
@@ -251,7 +293,7 @@ export async function POST(request: Request) {
     }
   } catch (err) {
     // Return 500 so Stripe retries — recordEnrolment is idempotent on session id.
-    console.error(`[webhook] handler failed for ${event.type}`, err);
+    console.error(`[webhook] handler failed for ${event.type} —`, describeError(err));
     return NextResponse.json(
       { error: "handler failed" },
       { status: 500, headers: NO_STORE_HEADERS },

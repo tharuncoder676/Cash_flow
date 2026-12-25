@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import WaitlistForm from "@/components/WaitlistForm";
 import { Container, Eyebrow } from "@/components/primitives";
-import { countEnrolments } from "@/lib/enrolments";
-import { resolveSeats } from "@/lib/pricing";
+import { loadSeats } from "@/lib/seats";
 import { pricing } from "@/content/course";
 
 export const metadata: Metadata = {
@@ -15,14 +14,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function WaitlistPage() {
-  const seats = resolveSeats(await countEnrolments());
+  const { seats, known } = await loadSeats();
 
   return (
     <div className="bg-paper-200">
       <Container width="default" className="py-16 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow className="mb-6">
-            {seats.soldOut
+            {!known
+              ? "Founding cohort"
+              : seats.soldOut
               ? "This cohort is full"
               : `${seats.remaining} of ${pricing.cohortCapacity} places remain`}
           </Eyebrow>

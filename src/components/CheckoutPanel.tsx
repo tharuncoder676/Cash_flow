@@ -7,6 +7,7 @@ import {
   EmbeddedCheckoutProvider,
 } from "@stripe/react-stripe-js";
 import Link from "next/link";
+import SiteLink from "./SiteLink";
 
 /**
  * Stripe Embedded Checkout, mounted on our own page.
@@ -197,12 +198,12 @@ function Notice({
       <p className="mx-auto mt-4 max-w-md text-[16px] leading-relaxed text-ink-400">
         {body}
       </p>
-      <Link
+      <SiteLink
         href={action.href}
         className="mt-7 inline-flex items-center justify-center whitespace-nowrap rounded-xs bg-ink-700 px-7 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-paper-100 transition-colors hover:bg-ink-900"
       >
         {action.label}
-      </Link>
+      </SiteLink>
     </div>
   );
 }

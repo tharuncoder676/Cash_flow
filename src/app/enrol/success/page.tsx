@@ -4,14 +4,20 @@ import InteractiveReceipt, {
   type ReceiptData,
 } from "@/components/InteractiveReceipt";
 import { getStripe, paymentsConfigured } from "@/lib/stripe";
-import { findEnrolmentBySession } from "@/lib/enrolments";
+import { findEnrolmentBySession, type Enrolment } from "@/lib/enrolments";
 import { cohortStartLabel, formatUSD } from "@/lib/pricing";
-import { isValidStripeSessionId } from "@/lib/security";
+import {
+  describeError,
+  isValidStripeSessionId,
+  maskEmail,
+} from "@/lib/security";
 import { cohort, contact, pricing, site, whatsappUrl } from "@/content/course";
 
 export const metadata: Metadata = {
   title: "Payment confirmation & Member Pass",
   robots: { index: false, follow: false },
+  // The address of this page is what unlocks it; never send it anywhere.
+  referrer: "no-referrer",
 };
 
 export const dynamic = "force-dynamic";
@@ -64,10 +70,12 @@ export default async function SuccessPage({
           if (session.metadata?.seatNumber) {
             seatNumber = session.metadata.seatNumber;
           }
-        } else if (session.status === "open") {
-          status = "unpaid";
-        } else {
+        } else if (session.status === "complete") {
+          // Finished, but the bank has not settled it yet.
           status = "processing";
+        } else {
+          // Still open, or expired without ever being paid.
+          status = "unpaid";
         }
       }
     } catch {
@@ -75,7 +83,16 @@ export default async function SuccessPage({
     }
   }
 
-  const enrolment = sessionId ? await findEnrolmentBySession(sessionId) : null;
+  // Someone who has just paid must not meet an error page because the
+  // database is briefly unreachable; the webhook retries on its own.
+  let enrolment: Enrolment | null = null;
+  if (sessionId) {
+    try {
+      enrolment = await findEnrolmentBySession(sessionId);
+    } catch (err) {
+      console.error("[success] enrolment lookup failed —", describeError(err));
+    }
+  }
   if (enrolment) {
     if (enrolment.revokedAt) {
       status = "revoked";
@@ -137,6 +154,24 @@ export default async function SuccessPage({
     );
   }
 
+  // Payment not settled: no "place confirmed", and no receipt or member pass.
+  if (status === "processing") {
+    return (
+      <Shell eyebrow="Payment processing" title="Your payment is being confirmed">
+        <p className="mt-6 text-[17px] leading-relaxed text-ink-400">
+          Your bank is still confirming this payment, which can take a few
+          hours. Your place is confirmed once it clears, and we will email you
+          then. Please do not pay again.
+        </p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href={`mailto:${site.contactEmail}`} variant="ghost">
+            Email support
+          </ButtonLink>
+        </div>
+      </Shell>
+    );
+  }
+
   const displayDate = createdTimestampMs
     ? new Date(createdTimestampMs).toLocaleDateString("en-GB", {
         day: "numeric",
@@ -148,7 +183,7 @@ export default async function SuccessPage({
   const receiptData: ReceiptData = {
     orderId: enrolment?.id ?? `CFM-${sessionId.slice(-10).toUpperCase()}`,
     sessionReference: sessionId.slice(-8).toUpperCase(),
-    email,
+    email: email ? maskEmail(email) : null,
     name: customerName,
     tierName: tierLabel,
     amountFormatted: amountLabel ?? formatUSD(pricing.foundingFive.amount),
@@ -170,17 +205,15 @@ export default async function SuccessPage({
       }
     >
       <p className="mt-7 text-[17px] leading-relaxed text-ink-400">
-        {status === "processing"
-          ? "Your payment is being confirmed by the bank. This can take a few hours — we will email you the moment it clears."
-          : `Thank you. Your place in the ${site.name} founding cohort is secured${
-              amountLabel ? ` (${amountLabel} paid)` : ""
-            }.`}
+        {`Thank you. Your place in the ${site.name} founding cohort is secured${
+          amountLabel ? ` (${amountLabel} paid)` : ""
+        }.`}
       </p>
 
       {email && (
         <p className="mt-2 text-[15px] leading-relaxed text-ink-400">
           An official confirmation receipt has also been dispatched to{" "}
-          <span className="font-medium text-ink-900">{email}</span>.
+          <span className="font-medium text-ink-900">{maskEmail(email)}</span>.
         </p>
       )}
 
@@ -221,7 +254,7 @@ export default async function SuccessPage({
         ))}
       </ol>
 
-      {!enrolment && status === "paid" && (
+      {!enrolment && (
         <p className="mt-8 rounded-xs border border-ink-700/12 bg-paper-200/60 p-5 text-[14px] leading-relaxed text-ink-400">
           Your payment has gone through and your enrolment is being confirmed
           in the background. Nothing more is needed from you — the welcome

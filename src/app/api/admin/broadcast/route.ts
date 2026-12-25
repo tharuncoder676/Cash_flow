@@ -6,6 +6,7 @@ import {
   NO_STORE_HEADERS,
   RequestBodyError,
   clientIp,
+  describeError,
   isJsonContentType,
   rateLimit,
   readJsonBody,
@@ -73,7 +74,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const rawTarget = typeof body.target === "string" ? body.target : "all";
+  const rawTarget = typeof body.target === "string" ? body.target : "";
+  // No default: forgetting the field must not email everyone.
   if (!ALLOWED_TARGETS.has(rawTarget)) {
     return NextResponse.json(
       { error: "Invalid target audience." },
@@ -142,7 +144,7 @@ export async function POST(request: Request) {
       { headers: NO_STORE_HEADERS },
     );
   } catch (err) {
-    console.error("[admin/broadcast] Error sending broadcast:", err);
+    console.error("[admin/broadcast] failed —", describeError(err));
     return NextResponse.json(
       { error: "Broadcast failed to process." },
       { status: 500, headers: NO_STORE_HEADERS },

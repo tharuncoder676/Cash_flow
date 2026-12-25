@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CheckoutPanel from "@/components/CheckoutPanel";
 import { Container, Eyebrow } from "@/components/primitives";
-import { countEnrolments } from "@/lib/enrolments";
+import { loadSeats } from "@/lib/seats";
 import { paymentsConfigured } from "@/lib/stripe";
-import { cohortStartLabel, resolveSeats } from "@/lib/pricing";
+import { cohortStartLabel } from "@/lib/pricing";
 import {
   cohort,
   contact,
@@ -20,7 +20,8 @@ import {
  * currently offering the waitlist.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const open = paymentsConfigured() && !resolveSeats(await countEnrolments()).soldOut;
+  const { seats, known } = await loadSeats();
+  const open = known && paymentsConfigured() && !seats.soldOut;
   return {
     title: open ? "Secure your place" : "Enrolment opens shortly",
     description:
@@ -32,9 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function EnrolPage() {
-  const taken = await countEnrolments();
-  const seats = resolveSeats(taken);
-  const configured = paymentsConfigured();
+  const { seats, known } = await loadSeats();
+  const configured = known && paymentsConfigured();
   const open = configured && !seats.soldOut;
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
 

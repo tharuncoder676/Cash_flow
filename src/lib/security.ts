@@ -141,7 +141,36 @@ const IP_PATTERN = /^[0-9a-fA-F:.]{3,45}$/;
 function sanitizeIp(raw: string | null): string | null {
   if (!raw) return null;
   const candidate = raw.trim();
-  return IP_PATTERN.test(candidate) ? candidate : null;
+  return IP_PATTERN.test(candidate) ? toRateLimitNetwork(candidate) : null;
+}
+
+/**
+ * Collapses an IPv6 address to its /64 network.
+ *
+ * One home or server connection is normally handed a whole /64, so limiting
+ * by full address would let a single client pick a fresh "IP" per request.
+ * IPv4 addresses (including IPv4-mapped IPv6) are returned as they are.
+ */
+export function toRateLimitNetwork(ip: string): string {
+  const lower = ip.toLowerCase();
+  if (!lower.includes(":")) return lower;
+  if (lower.includes(".")) return lower.slice(lower.lastIndexOf(":") + 1);
+
+  const [head = "", tail] = lower.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups =
+    tail === undefined
+      ? left
+      : [
+          ...left,
+          ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"),
+          ...right,
+        ];
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ""))
+    .join(":")}::/64`;
 }
 
 /**
@@ -238,11 +267,24 @@ export function escapeHtml(value: string): string {
  * handlers, javascript:/vbscript:/data:text/html URIs) from admin HTML content.
  */
 export function sanitizeHtmlFragment(html: string): string {
+  // Removing one tag can splice its neighbours into a new one
+  // ("<scr<script>ipt>"), so repeat until a pass changes nothing.
+  let current = html;
+  for (let i = 0; i < 20; i++) {
+    const next = sanitizeHtmlPass(current);
+    if (next === current) return current;
+    current = next;
+  }
+  // Still changing after 20 passes is not a real email: drop all markup.
+  return escapeHtml(current);
+}
+
+function sanitizeHtmlPass(html: string): string {
   return html
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/<\s*(script|iframe|object|embed|applet|form|base|meta|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|iframe|object|embed|applet|form|base|meta|link)\b[^>]*\/?>/gi, "")
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/[\s/"']on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, " ")
     .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data\s*:\s*text\/html):[\s\S]*?\2/gi, '$1=$2#$2');
 }
 
@@ -305,6 +347,34 @@ export function sanitizeContextObject(
   } catch {
     return null;
   }
+}
+
+/**
+ * Neutralises spreadsheet formulas in free-text fields. Leads get exported to
+ * Excel, where a "name" of `=HYPERLINK(...)` would run as a formula.
+ */
+export function stripFormulaPrefix(value: string | null): string | null {
+  if (!value) return null;
+  return value.replace(/^[\s=+\-@]+/, "") || null;
+}
+
+/** "carl@example.com" -> "c•••@example.com", for pages reachable by link. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf("@");
+  return at > 0 ? `${email[0]}•••${email.slice(at)}` : "your email address";
+}
+
+/**
+ * A log-safe description of an error. Stripe's error objects carry the raw
+ * request payload and signature header, which would put customer details in
+ * the server logs if the object itself were logged.
+ */
+export function describeError(err: unknown): string {
+  if (!(err instanceof Error)) return "unknown error";
+  const code = (err as { code?: unknown }).code;
+  return `${err.name}: ${stripCrlf(err.message).slice(0, 300)}${
+    typeof code === "string" ? ` (${code})` : ""
+  }`;
 }
 
 /** Validates Stripe Checkout Session IDs (`cs_test_...` or `cs_live_...`). */

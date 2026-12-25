@@ -8,6 +8,7 @@ import {
   NO_STORE_HEADERS,
   RequestBodyError,
   clientIp,
+  describeError,
   isJsonContentType,
   isSameOrigin,
   rateLimit,
@@ -63,8 +64,9 @@ export async function POST(request: Request) {
     );
   }
 
-  // Secondary global burst limit protects against distributed session-minting floods.
-  const globalLimited = rateLimit("checkout:global", 40, 10 * 60_000);
+  // Backstop against distributed session-minting floods. Kept far above real
+  // demand: a low ceiling would let a handful of clients shut checkout for all.
+  const globalLimited = rateLimit("checkout:global", 300, 10 * 60_000);
   if (!globalLimited.ok) {
     return NextResponse.json(
       { error: "Checkout is temporarily busy. Please try again in a moment." },
@@ -108,7 +110,17 @@ export async function POST(request: Request) {
     email = body.email.trim().toLowerCase();
   }
 
-  const taken = await countEnrolments();
+  // Never sell without a live count: it decides both the price and capacity.
+  let taken: number;
+  try {
+    taken = await countEnrolments();
+  } catch (err) {
+    console.error("[checkout] seat count unavailable —", describeError(err));
+    return NextResponse.json(
+      { error: "Checkout is temporarily unavailable. You have not been charged." },
+      { status: 503, headers: NO_STORE_HEADERS },
+    );
+  }
   const seats = resolveSeats(taken);
 
   if (seats.soldOut) {
@@ -184,7 +196,7 @@ export async function POST(request: Request) {
       { headers: NO_STORE_HEADERS },
     );
   } catch (err) {
-    console.error("[checkout] failed to create session", err);
+    console.error("[checkout] failed to create session —", describeError(err));
     return NextResponse.json(
       { error: "Could not start checkout. Please try again." },
       { status: 500, headers: NO_STORE_HEADERS },

@@ -1,6 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { site } from "@/content/course";
+import { databaseConfigured } from "@/lib/db";
 
 /**
  * Server-side Stripe client.
@@ -28,12 +29,43 @@ export function getStripe(): Stripe {
   return cached;
 }
 
-/** True when payments are configured; lets the UI degrade to the waitlist. */
+export type StripeMode = "live" | "test";
+
+function keyMode(key: string | undefined, prefixes: string): StripeMode | null {
+  const match = new RegExp(`^(?:${prefixes})_(live|test)_`).exec(key ?? "");
+  return match ? (match[1] as StripeMode) : null;
+}
+
+/** Whether the server key takes real money. Null when unset or malformed. */
+export function stripeMode(): StripeMode | null {
+  return keyMode(process.env.STRIPE_SECRET_KEY, "sk|rk");
+}
+
+/** True on the public production deployment (not previews, not local). */
+export function isLiveDeployment(): boolean {
+  return process.env.VERCEL_ENV === "production";
+}
+
+/**
+ * True only when a payment could be taken AND recorded; otherwise the UI
+ * degrades to the waitlist.
+ *
+ * - The webhook secret and the database are required, because without either
+ *   one Stripe would charge the customer and the site would never record it.
+ * - Both keys must be in the same mode.
+ * - The production site refuses test keys: with them, Stripe's public test
+ *   card numbers would buy a real place for nothing.
+ */
 export function paymentsConfigured(): boolean {
-  return Boolean(
-    process.env.STRIPE_SECRET_KEY &&
-      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
-  );
+  const mode = stripeMode();
+  if (!mode) return false;
+  if (keyMode(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, "pk") !== mode) {
+    return false;
+  }
+  if (!process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) return false;
+  if (process.env.NODE_ENV === "production" && !databaseConfigured()) return false;
+  if (isLiveDeployment() && mode !== "live") return false;
+  return true;
 }
 
 /**
@@ -61,8 +93,14 @@ export function getSiteUrl(): string {
   const explicit = validate(process.env.NEXT_PUBLIC_SITE_URL);
   if (explicit) return explicit;
 
-  const vercel = process.env.VERCEL_URL
-    ? validate(`https://${process.env.VERCEL_URL.replace(/^https?:\/\//, "")}`)
+  // On production prefer the public domain: VERCEL_URL is the per-deployment
+  // address, which sits behind Vercel's login. A buyer returning from payment
+  // would land on a sign-in page instead of their confirmation.
+  const vercelHost =
+    (isLiveDeployment() && process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+    process.env.VERCEL_URL;
+  const vercel = vercelHost
+    ? validate(`https://${vercelHost.replace(/^https?:\/\//, "")}`)
     : null;
   if (vercel) return vercel;
 

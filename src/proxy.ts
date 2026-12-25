@@ -17,6 +17,38 @@ const BLOCKED_PROBE_PATTERNS = [
   /^\/(?:wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|adminer|cgi-bin|server-status)(?:\/|$)/i,
 ];
 
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Script policy for the payment pages.
+ *
+ * The rest of the site is static HTML, which cannot carry a per-request nonce,
+ * so its policy (next.config.ts) has to allow inline scripts. These pages are
+ * rendered per request, so here an injected script without the nonce does not
+ * run. Buttons to /enrol use a full page load (see SiteLink) because a
+ * client-side navigation would keep the previous page's looser policy.
+ */
+function paymentCsp(nonce: string): string {
+  const stripeFrames =
+    "https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://*.stripe.com",
+    "font-src 'self' data:",
+    `connect-src 'self' https://api.stripe.com https://*.stripe.com${isDev ? " ws: wss:" : ""}`,
+    `frame-src ${stripeFrames}`,
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+
 const POST_ONLY_API_PATHS = new Set([
   "/api/checkout",
   "/api/leads",
@@ -73,7 +105,21 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.next();
+  let response: NextResponse;
+  if (pathname === "/enrol" || pathname.startsWith("/enrol/")) {
+    const csp = paymentCsp(btoa(crypto.randomUUID()));
+    // Next.js reads the nonce from the request header to stamp its own scripts.
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("Content-Security-Policy", csp);
+    response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set("Content-Security-Policy", csp);
+    // The confirmation address is what unlocks the receipt: never send it on.
+    if (pathname !== "/enrol") {
+      response.headers.set("Referrer-Policy", "no-referrer");
+    }
+  } else {
+    response = NextResponse.next();
+  }
 
   // 4. Prevent caching and indexing of transactional, payment, and API routes
   if (

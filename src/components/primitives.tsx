@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SiteLink from "./SiteLink";
 import type { ComponentProps, ReactNode } from "react";
 
 function cx(...parts: (string | false | null | undefined)[]) {
@@ -112,7 +112,7 @@ export function ButtonLink({
   size?: "md" | "sm";
   className?: string;
   children: ReactNode;
-} & Omit<ComponentProps<typeof Link>, "href" | "className" | "children">) {
+} & Omit<ComponentProps<typeof SiteLink>, "href" | "className" | "children">) {
   // Downloads and off-site links both need a real anchor: routing a PDF
   // through the client router would navigate rather than download.
   const isFile = /\.(pdf|xlsx?|docx?|zip|csv)$/i.test(href);
@@ -144,9 +144,9 @@ export function ButtonLink({
     );
   }
   return (
-    <Link href={href} className={classes} {...magnetic} {...rest}>
+    <SiteLink href={href} className={classes} {...magnetic} {...rest}>
       {children}
-    </Link>
+    </SiteLink>
   );
 }
 

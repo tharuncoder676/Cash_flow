@@ -5,6 +5,7 @@ import path from "node:path";
 import { pricing } from "@/content/course";
 import { getDb, dbError, UNIQUE_VIOLATION } from "./db";
 import type { Tier } from "./pricing";
+import { isLiveDeployment, stripeMode } from "./stripe";
 
 /**
  * Enrolment store.
@@ -81,30 +82,64 @@ function newId(): string {
 /* Public API — the only storage surface the rest of the app uses      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Session-id prefix of the enrolments this deployment should see.
+ *
+ * Preview deployments share the production database but use Stripe test keys.
+ * Without this, a test purchase on a preview would use up a real place and
+ * move the real price. Null means no filter (local, with no Stripe key).
+ */
+function sessionPrefix(): string | null {
+  if (isLiveDeployment()) return "cs_live_";
+  const mode = stripeMode();
+  return mode ? `cs_${mode}_` : null;
+}
+
 /** Paid places taken. Drives pricing tier and capacity everywhere. */
 export async function countEnrolments(): Promise<number> {
   const db = getDb();
-  if (!db) return (await fileReadAll()).filter((r) => !r.revokedAt).length;
+  const prefix = sessionPrefix();
+  if (!db) {
+    return (await fileReadAll()).filter(
+      (r) => !r.revokedAt && r.stripeSessionId.startsWith(prefix ?? ""),
+    ).length;
+  }
 
   // head:true asks Postgres for the count without shipping any rows back —
   // this runs on nearly every page render.
-  const { count, error } = await db
+  let query = db
     .from("enrolments")
     .select("id", { count: "exact", head: true })
     .is("revoked_at", null);
+  if (prefix) query = query.like("stripe_session_id", `${prefix}%`);
+
+  const { count, error } = await query;
 
   if (error) throw dbError("countEnrolments", error);
-  return count ?? 0;
+  // A missing count is a failure, not zero: zero would reopen the cheapest
+  // tier and a sold-out cohort.
+  if (count === null) {
+    throw dbError("countEnrolments", { message: "no count returned" });
+  }
+  return count;
 }
 
 export async function listEnrolments(): Promise<Enrolment[]> {
   const db = getDb();
-  if (!db) return fileReadAll();
+  const prefix = sessionPrefix();
+  if (!db) {
+    return (await fileReadAll()).filter((r) =>
+      r.stripeSessionId.startsWith(prefix ?? ""),
+    );
+  }
 
-  const { data, error } = await db
+  let query = db
     .from("enrolments")
     .select(COLUMNS)
     .order("created_at", { ascending: true });
+  if (prefix) query = query.like("stripe_session_id", `${prefix}%`);
+
+  const { data, error } = await query;
 
   if (error) throw dbError("listEnrolments", error);
   return (data as Row[] | null)?.map(fromRow) ?? [];
