@@ -74,7 +74,7 @@ export default function CurriculumExplorer() {
                       height: `${100 / weeks.length}%`,
                     }}
                   />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-700">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-700">
                     {w.label}
                   </span>
                 </span>
@@ -88,7 +88,7 @@ export default function CurriculumExplorer() {
               </span>
 
               <span
-                className={`flex items-center gap-2.5 whitespace-nowrap rounded-xs border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-300 lg:hidden ${
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-xs border px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 lg:hidden ${
                   selected
                     ? "border-gold-600 bg-gold-500/12 text-gold-700"
                     : "border-ink-700/20"
@@ -111,10 +111,10 @@ export default function CurriculumExplorer() {
         className="animate-[panelIn_0.5s_cubic-bezier(0.16,1,0.3,1)] rounded-xs border border-ink-700/12 bg-paper-50 p-7 sm:p-9 lg:p-10"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-700">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-700">
             {week.label}
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
             {week.lessons.length} lesson{week.lessons.length === 1 ? "" : "s"} ·{" "}
             {active + 1} of {weeks.length}
           </p>
@@ -125,7 +125,7 @@ export default function CurriculumExplorer() {
         </h3>
 
         <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-400">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-300">
             Outcome —{" "}
           </span>
           {week.outcome}
@@ -139,7 +139,7 @@ export default function CurriculumExplorer() {
               className="flex animate-[lessonIn_0.5s_backwards_cubic-bezier(0.16,1,0.3,1)] items-baseline gap-4 bg-paper-50 px-5 py-3.5 transition-colors duration-200 hover:bg-paper-100"
               style={{ animationDelay: `${80 + i * 55}ms` }}
             >
-              <span className="font-mono text-[10px] tracking-[0.12em] text-gold-700">
+              <span className="font-mono text-[11px] tracking-[0.12em] text-gold-700">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="text-[15.5px] leading-relaxed text-ink-800">
@@ -149,14 +149,14 @@ export default function CurriculumExplorer() {
           ))}
         </ol>
 
-        <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-300">
           {cohort.weeklyCommitment}
         </p>
 
         <dl className="mt-6 grid gap-6 border-t border-ink-700/10 pt-6 sm:grid-cols-2">
           {week.exercise && (
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-300">
                 Your exercise
               </dt>
               <dd className="mt-2 text-[15px] leading-relaxed text-ink-400">
@@ -165,7 +165,7 @@ export default function CurriculumExplorer() {
             </div>
           )}
           <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-300">
               Live session
             </dt>
             <dd className="mt-2 text-[15px] leading-relaxed text-ink-400">

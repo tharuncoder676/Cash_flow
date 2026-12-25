@@ -82,10 +82,10 @@ export function Rule({ tone = "gold" }: { tone?: "gold" | "cream" }) {
 type ButtonVariant = "primary" | "gold" | "ghost" | "onDark";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xs font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[12px]";
+  "inline-flex items-center justify-center gap-2 rounded-xs text-center font-mono text-[11px] font-medium uppercase tracking-[0.1em] sm:whitespace-nowrap sm:tracking-[0.14em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[12px]";
 
 const buttonSizes = {
-  md: "px-7 py-4",
+  md: "px-5 py-4 sm:px-7",
   sm: "px-5 py-3",
 };
 

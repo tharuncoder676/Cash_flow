@@ -113,7 +113,7 @@ export default function ContactBand() {
           style={{ "--reveal-delay": "180ms" } as React.CSSProperties}
         >
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
               Where Carl works from
             </p>
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-paper-300/65">
@@ -137,7 +137,7 @@ export default function ContactBand() {
                     href={office.maps}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-sweep -mx-2 mt-2 inline-flex min-h-11 items-center gap-2 px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-gold-500 transition-colors hover:text-gold-400"
+                    className="link-sweep -mx-2 mt-2 inline-flex min-h-11 items-center gap-2 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-500 transition-colors hover:text-gold-400"
                   >
                     <PinIcon className="h-3.5 w-3.5" />
                     Get directions
@@ -148,7 +148,7 @@ export default function ContactBand() {
           </div>
 
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
               Follow
             </p>
             <ul className="mt-5 flex flex-wrap gap-3">
@@ -168,7 +168,7 @@ export default function ContactBand() {
             </ul>
 
             <p className="mt-8 border-l-2 border-gold-500 pl-5 text-[14px] leading-relaxed text-paper-300/70">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
                 Independent, always
               </span>
               <br />
@@ -203,12 +203,20 @@ function ContactBlock({
     <>
       <span className="flex items-center gap-2.5 text-gold-500">
         {icon}
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em]">
           {label}
         </span>
       </span>
-      <span className="mt-2.5 block break-words font-display text-[17px] leading-snug text-paper-100 sm:mt-4 sm:text-lg">
-        {value}
+      <span className="mt-2.5 block font-display text-[17px] leading-snug text-paper-100 break-words sm:mt-4 lg:text-[16px] xl:text-[17px]">
+        {/* An email address may only break after the @. */}
+        {value.split("@").map((part, i) =>
+          i === 0 ? part : (
+            <span key={part}>
+              @<wbr />
+              {part}
+            </span>
+          ),
+        )}
       </span>
       {note && (
         <span className="mt-1.5 block text-[13px] leading-relaxed text-paper-300/65">

@@ -12,6 +12,7 @@
   --color-ink-800: #0a1631;
   --color-ink-700: #0b1e45;
   --color-ink-600: #152246;
+  --color-ink-500: #35425f;
   --color-ink-400: #425073;
   --color-ink-300: #5b6788;
 
@@ -23,6 +24,7 @@
   --color-paper-400: #ddd0b4;
 
   /* Gold — accent family */
+  --color-gold-800: #5f4212;
   --color-gold-700: #7a5617;
   --color-gold-600: #a87a2a;
   --color-gold-500: #d4a24c;
@@ -31,6 +33,8 @@
 
   /* Signal colours — used only in diagrams, never as decoration */
   --color-signal-low: #b4472f;
+  --color-signal-low-dark: #f0917a; /* the same red, legible on navy */
+  --color-signal-ok-dark: #7cc4a6;
   --color-signal-ok: #2f6d55;
 
   --font-display: var(--font-fraunces), "Playfair Display", Georgia, serif;
@@ -52,6 +56,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem; /* clears the sticky header */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -154,6 +159,9 @@ body {
 .band-ink {
   position: relative;
   isolation: isolate;
+  /* The drifting glow below scales past the band; unclipped it tinted the
+     sections either side and let the whole page scroll sideways. */
+  overflow: clip;
 }
 .band-ink::before {
   content: "";

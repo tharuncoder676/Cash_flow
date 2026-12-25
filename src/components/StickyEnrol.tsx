@@ -96,7 +96,7 @@ export default function StickyEnrol({
             <p className="truncate font-display text-[15px] leading-tight text-paper-100 sm:text-lg">
               {soldOut ? "This cohort is full" : "Founding cohort"}
             </p>
-            <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.13em] text-paper-300/65">
+            <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-[0.13em] text-paper-300/65">
               {soldOut
                 ? "Waitlist open for the next one"
                 : `${price} · ${remaining} of ${capacity} places left`}

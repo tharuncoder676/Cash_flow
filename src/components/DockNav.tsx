@@ -167,7 +167,7 @@ export default function DockNav({
   return (
     <nav
       ref={navRef}
-      className="hidden items-center gap-8 lg:flex"
+      className="hidden items-center gap-4 lg:flex xl:gap-7"
       aria-label="Main navigation"
     >
       {items.map((item) => {
@@ -180,7 +180,7 @@ export default function DockNav({
             href={item.href}
             data-dock-item
             aria-current={active ? "page" : undefined}
-            className={`dock-link relative font-mono text-[11.5px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 ${
+            className={`dock-link relative whitespace-nowrap font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] xl:tracking-[0.14em] transition-colors duration-200 ${
               active ? "text-ink-900" : "text-ink-800/80 hover:text-ink-900"
             }`}
           >

@@ -131,7 +131,7 @@ export default function LedgerRail({
                     or late, the text would vanish. Cream on ink-900 is 18:1
                     everywhere, always. */}
                 <span
-                  className={`hidden whitespace-nowrap rounded-xs bg-ink-900/92 px-2.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-paper-100 shadow-[0_6px_18px_-8px_rgba(5,14,36,0.7)] backdrop-blur-sm transition-all duration-500 2xl:block ${
+                  className={`hidden whitespace-nowrap rounded-xs bg-ink-900/92 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper-100 shadow-[0_6px_18px_-8px_rgba(5,14,36,0.7)] backdrop-blur-sm transition-all duration-500 2xl:block ${
                     isActive
                       ? "translate-x-0 opacity-100"
                       : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"

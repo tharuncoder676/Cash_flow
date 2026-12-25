@@ -21,7 +21,7 @@ export default function PreviewBanner() {
   return (
     <div className="relative z-[60] bg-ink-900 text-paper-100">
       <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-6 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8">
-        <p className="flex items-center gap-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-gold-400">
+        <p className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-400">
           <span
             aria-hidden="true"
             className="inline-block h-1.5 w-1.5 rounded-full bg-gold-400"

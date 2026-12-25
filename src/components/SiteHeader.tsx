@@ -18,6 +18,9 @@ const NAV = [
   { href: "/legal", label: "Policies" },
 ];
 
+/** The logo already links home, so the desktop bar leaves Home out. */
+const BAR_NAV = NAV.slice(1);
+
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -50,26 +53,24 @@ export default function SiteHeader() {
           : "border-b border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-6 px-6 sm:px-8">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-6 px-6 sm:px-8">
         <Link
           href="/"
-          className="brand-lockup group flex flex-col items-start gap-0.5 py-1"
+          className="brand-lockup group flex shrink-0 items-center gap-3 py-1 sm:gap-4"
           aria-label={`${site.name}, by ${site.parentBrand.name} — home`}
         >
-          <CashFlowMark className="h-9 w-auto sm:h-10" priority />
+          <CashFlowMark className="h-11 w-auto sm:h-12" priority />
 
-          {/* Subtle parent-brand lineage beneath the official CFM lockup */}
-          <span className="flex items-center gap-1.5 pl-0.5">
-            <span
-              aria-hidden="true"
-              className="brand-thread block h-px w-3 bg-gold-600"
-            />
-            <IndependentAdvisorsLogo className="h-[14px] w-auto" />
+          {/* Parent brand beside the CFM logo, large enough to read. Hidden
+              only where the full navigation needs the room. */}
+          <span className="flex items-center gap-3 sm:gap-4 lg:hidden xl:flex">
+            <span aria-hidden="true" className="block h-8 w-px bg-ink-700/20" />
+            <IndependentAdvisorsLogo className="h-7 w-auto" />
           </span>
         </Link>
 
         {/* Desktop nav — dock-style magnification over real links. */}
-        <DockNav items={NAV} pathname={pathname} />
+        <DockNav items={BAR_NAV} pathname={pathname} />
 
         <div className="flex items-center gap-3">
           {/* Wrapper carries the breakpoint: putting `hidden` on the button

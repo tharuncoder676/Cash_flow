@@ -37,7 +37,7 @@ const GATEWAYS: Gateway[] = [
     id: "03",
     badge: "Self Assessment",
     title: "Free Cash Diagnostic",
-    description: "Answer 5 focused questions to identify where liquidity is bottlenecked in your business.",
+    description: "Answer 10 short questions to identify where liquidity is bottlenecked in your business.",
     href: "/diagnostic",
     cta: "Take Free Diagnostic",
     iconType: "compass",
@@ -123,17 +123,13 @@ export function NotFoundInteractive() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-[450px] w-[600px] -translate-x-1/2 rounded-full bg-gold-400/15 blur-[120px]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 right-10 h-[380px] w-[500px] rounded-full bg-ink-700/10 blur-[100px]"
-      />
 
       <div className="relative mx-auto max-w-6xl px-6 sm:px-8">
         
         {/* Header Breadcrumb / Code */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-700/10 pb-5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-xs bg-signal-low/10 px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-signal-low border border-signal-low/20">
+            <span className="inline-flex items-center gap-1.5 rounded-xs bg-signal-low/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-signal-low border border-signal-low/20">
               <span className="h-1.5 w-1.5 rounded-full bg-signal-low animate-pulse" />
               Status: 404 Unreconciled
             </span>
@@ -167,13 +163,13 @@ export function NotFoundInteractive() {
             <div className="mt-8 rounded-xs border border-ink-700/15 bg-paper-100/90 p-5 sm:p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-gold-700">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-700">
                     Ledger Audit Simulation
                   </p>
                   <p className="mt-1 text-sm text-ink-800 font-medium">
                     {reconciled
                       ? "✓ Books rebalanced: Outflow resolved, cash visibility restored."
-                      : "Current Variance: -AED 404.00 (Unallocated Resource)"}
+                      : "Current Variance: -USD 404.00 (Unallocated Resource)"}
                   </p>
                 </div>
                 <button
@@ -262,11 +258,11 @@ export function NotFoundInteractive() {
               <div className="flex items-center justify-between border-b border-paper-100/10 pb-4">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-gold-400" />
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-paper-300/80">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/80">
                     Independent Advisors
                   </span>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-gold-400/90 border border-gold-400/30 px-2 py-0.5 rounded-xs">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-gold-400/90 border border-gold-400/30 px-2 py-0.5 rounded-xs">
                   VOID DISPATCH
                 </span>
               </div>
@@ -282,7 +278,7 @@ export function NotFoundInteractive() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 font-mono text-[9.5px] uppercase tracking-[0.3em] text-gold-500 whitespace-nowrap"
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 font-mono text-[11px] uppercase tracking-[0.3em] text-gold-500 whitespace-nowrap"
                   >
                     ENTRY NOT FOUND
                   </span>
@@ -296,7 +292,7 @@ export function NotFoundInteractive() {
               >
                 <div className="flex justify-between text-paper-300/70">
                   <span>RECORD STATUS</span>
-                  <span className={reconciled ? "text-signal-ok" : "text-signal-low"}>
+                  <span className={reconciled ? "text-signal-ok-dark" : "text-signal-low-dark"}>
                     {reconciled ? "BALANCED (0.00)" : "UNRECONCILED"}
                   </span>
                 </div>
@@ -313,7 +309,7 @@ export function NotFoundInteractive() {
               {/* Bottom Security Watermark */}
               <div
                 style={{ transform: "translateZ(10px)" }}
-                className="mt-6 flex items-center justify-between border-t border-dashed border-paper-100/15 pt-3 font-mono text-[9px] uppercase tracking-wider text-paper-300/40"
+                className="mt-6 flex items-center justify-between border-t border-dashed border-paper-100/15 pt-3 font-mono text-[11px] uppercase tracking-wider text-paper-300/65"
               >
                 <span>CASH FLOW MASTERY</span>
                 <span>DUBAI, UAE (GST UTC+4)</span>
@@ -352,7 +348,7 @@ export function NotFoundInteractive() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="inline-block rounded-xs bg-gold-400/20 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-widest text-gold-700">
+                    <span className="inline-block rounded-xs bg-gold-400/20 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-gold-700">
                       {gateway.badge}
                     </span>
                   </div>
@@ -423,7 +419,7 @@ export function NotFoundInteractive() {
                         <span className="text-sm font-medium text-ink-900">
                           {item.title}
                         </span>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-gold-700 bg-gold-400/15 px-2 py-0.5 rounded-xs">
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-gold-700 bg-gold-400/15 px-2 py-0.5 rounded-xs">
                           {item.tag}
                         </span>
                       </Link>

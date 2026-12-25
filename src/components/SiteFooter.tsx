@@ -43,15 +43,15 @@ export default function SiteFooter() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           {/* Brand ---------------------------------------------------- */}
           <div>
-            <div className="brand-lockup flex flex-col items-start gap-2">
-              <CashFlowMark tone="dark" className="h-12 w-auto sm:h-14" />
-              <span className="flex items-center gap-2 pl-0.5">
+            <div className="brand-lockup flex flex-wrap items-center gap-5">
+              <CashFlowMark tone="dark" className="h-16 w-auto" />
+              <span className="flex items-center gap-5">
                 <span
                   aria-hidden="true"
-                  className="brand-thread block h-px w-3 bg-gold-500"
+                  className="block h-10 w-px bg-paper-100/20"
                 />
                 <IndependentAdvisorsLogo
-                  className="h-[16px] w-auto"
+                  className="h-9 w-auto"
                   tone="dark"
                 />
               </span>
@@ -62,7 +62,7 @@ export default function SiteFooter() {
             </p>
             <dl className="mt-7 space-y-3">
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper-300/55">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/55">
                   Email
                 </dt>
                 <dd className="mt-1">
@@ -76,7 +76,7 @@ export default function SiteFooter() {
               </div>
 
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper-300/55">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/55">
                   Phone &amp; WhatsApp
                 </dt>
                 <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -103,7 +103,7 @@ export default function SiteFooter() {
               </div>
 
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper-300/55">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/55">
                   Hours
                 </dt>
                 <dd className="mt-1 text-[15px] text-paper-300/70">

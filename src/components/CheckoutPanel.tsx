@@ -136,7 +136,7 @@ export default function CheckoutPanel({
         </div>
       ) : (
         <div className="rounded-xs border border-dashed border-ink-700/20 bg-paper-50/50 p-8 text-center sm:p-12">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-400">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
             Step 2 — Policy Confirmation
           </p>
           <h3 className="mt-3 font-display text-xl text-ink-900">

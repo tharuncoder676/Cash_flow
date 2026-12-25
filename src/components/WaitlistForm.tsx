@@ -151,7 +151,7 @@ function Field({
     <div>
       <label
         htmlFor={name}
-        className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400"
+        className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400"
       >
         {label}
         {required && <span className="text-gold-700"> *</span>}

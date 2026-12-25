@@ -209,7 +209,7 @@ export default function IntroVideo({
           {/* End-of-video overlay ---------------------------------------- */}
           {ended && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-ink-900/90 p-3 text-center backdrop-blur-sm sm:p-8">
-              <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-gold-400 sm:block">
+              <p className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400 sm:block">
                 Cash Flow Mastery · Founding Cohort
               </p>
               <p className="max-w-md font-display text-lg leading-snug text-paper-100 sm:mt-3 sm:text-3xl">
@@ -288,14 +288,14 @@ export default function IntroVideo({
                 }`}
               />
               <span
-                className={`font-mono text-[10px] tracking-[0.15em] ${
+                className={`font-mono text-[11px] tracking-[0.15em] ${
                   isActive
                     ? dark
                       ? "text-gold-400"
                       : "text-gold-700"
                     : dark
                       ? "text-gold-500/75"
-                      : "text-gold-700/80"
+                      : "text-gold-700"
                 }`}
               >
                 {chapter.label}
@@ -332,7 +332,7 @@ export default function IntroVideo({
             type="button"
             onClick={() => setTranscriptOpen((open) => !open)}
             aria-expanded={transcriptOpen}
-            className={`inline-flex cursor-pointer items-center gap-2.5 font-mono text-[10.5px] uppercase tracking-[0.15em] transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors ${
               dark
                 ? "text-paper-300/80 hover:text-gold-400"
                 : "text-ink-400 hover:text-ink-900"
@@ -355,7 +355,7 @@ export default function IntroVideo({
           </button>
 
           <p
-            className={`font-mono text-[10px] uppercase tracking-[0.14em] ${
+            className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
               dark ? "text-paper-300/55" : "text-ink-400"
             }`}
           >

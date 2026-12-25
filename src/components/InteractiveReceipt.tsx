@@ -184,17 +184,17 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
                 <div className="flex justify-center mb-2.5">
                   <CashFlowMark className="h-12 w-auto" />
                 </div>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-600 mt-0.5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-600 mt-0.5">
                   Independent Advisors FZE
                 </p>
-                <p className="font-mono text-[9.5px] text-ink-500 mt-0.5">
+                <p className="font-mono text-[11px] text-ink-500 mt-0.5">
                   Sharjah Publishing City Free Zone, Sharjah, UAE
                 </p>
-                <p className="font-mono text-[9.5px] text-ink-500">
+                <p className="font-mono text-[11px] text-ink-500">
                   {contact.email} · Independent Advisors FZE
                 </p>
 
-                <div className="mt-3 inline-block rounded-xs bg-ink-900 px-2.5 py-0.5 text-paper-100 font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                <div className="mt-3 inline-block rounded-xs bg-ink-900 px-2.5 py-0.5 text-paper-100 font-mono text-[11px] font-bold uppercase tracking-[0.16em]">
                   ★ OFFICIAL ADMISSION RECEIPT ★
                 </div>
               </div>
@@ -235,7 +235,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
 
               {/* Itemized Inclusions */}
               <div className="py-4 border-b-2 border-dashed border-ink-900/20">
-                <div className="flex justify-between font-mono text-[10.5px] font-bold uppercase text-ink-600 pb-1.5 border-b border-ink-900/10">
+                <div className="flex justify-between font-mono text-[11px] font-bold uppercase text-ink-600 pb-1.5 border-b border-ink-900/10">
                   <span>ITEM / INCLUSIONS</span>
                   <span>AMOUNT</span>
                 </div>
@@ -246,7 +246,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
                       <p className="font-bold text-ink-900 text-[13px]">
                         {data.tierName}
                       </p>
-                      <p className="text-ink-600 text-[10.5px]">
+                      <p className="text-ink-600 text-[11px]">
                         4-Week Executive Cash Visibility Programme
                       </p>
                     </div>
@@ -255,7 +255,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
                     </span>
                   </div>
 
-                  <ul className="mt-2 space-y-1 font-mono text-[10px] text-ink-600 pl-1">
+                  <ul className="mt-2 space-y-1 font-mono text-[11px] text-ink-600 pl-1">
                     <li>• 4x Live Clinics with Carl Lewis (60–75 min)</li>
                     <li>• 13-Week Cash-Flow Forecast Spreadsheet Model</li>
                     <li>• Executive Cash Visibility Diagnostic Toolkit</li>
@@ -285,7 +285,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
               </div>
 
               {/* Guarantees & Terms Notice */}
-              <div className="py-3 text-center font-mono text-[9.5px] text-ink-500 leading-relaxed">
+              <div className="py-3 text-center font-mono text-[11px] text-ink-500 leading-relaxed">
                 <p>Protected under our Refund and Cancellation Policy prior to cohort start.</p>
                 <p>All sales subject to Independent Advisors FZE Course Terms of Sale.</p>
               </div>
@@ -305,7 +305,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
                     />
                   ))}
                 </div>
-                <p className="mt-1 font-mono text-[9.5px] tracking-[0.25em] text-ink-700 font-bold uppercase">
+                <p className="mt-1 font-mono text-[11px] tracking-[0.25em] text-ink-700 font-bold uppercase">
                   *{data.orderId}-{data.sessionReference.slice(-6).toUpperCase()}*
                 </p>
                 <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-wider text-ink-400">

@@ -176,7 +176,7 @@ export default function CashFlowStory() {
       className="overflow-hidden rounded-xs border border-ink-700/12 bg-paper-50 p-5 sm:p-7"
     >
       <figcaption className="mb-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-700">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-700">
           The operating cash cycle &middot; one order
         </p>
         <p className="mt-2 max-w-xl text-pretty text-[15px] leading-relaxed text-ink-400">

@@ -76,10 +76,10 @@ export default function DiagnosticForm() {
       {/* Progress -------------------------------------------------- */}
       <div className="border-b border-ink-700/10 px-6 py-4 sm:px-8">
         <div className="flex items-center justify-between gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-400">
             Question {index + 1} of {questions.length}
           </span>
-          <span className="tabular font-mono text-[10px] tracking-[0.12em] text-gold-700">
+          <span className="tabular font-mono text-[11px] tracking-[0.12em] text-gold-700">
             {Math.round(progress)}%
           </span>
         </div>
@@ -134,11 +134,11 @@ export default function DiagnosticForm() {
             type="button"
             onClick={back}
             disabled={index === 0}
-            className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-35"
+            className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:hidden"
           >
             ← Previous
           </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-300">
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-300">
             No email needed to see your result
           </span>
         </div>
@@ -247,7 +247,7 @@ function DiagnosticResult({
 
       {/* Focus ------------------------------------------------------ */}
       <div className="border-b border-ink-700/10 px-6 py-9 sm:px-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-400">
           Start with
         </p>
         <h3 className="mt-3 font-display text-2xl text-ink-900">
@@ -343,7 +343,7 @@ function DiagnosticResult({
               <button
                 type="button"
                 onClick={onRestart}
-                className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900"
               >
                 Retake
               </button>
@@ -374,7 +374,7 @@ function Field({
     <div>
       <label
         htmlFor={name}
-        className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400"
+        className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400"
       >
         {label}
         {required && <span className="text-gold-700"> *</span>}

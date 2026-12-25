@@ -50,7 +50,7 @@ export default async function EnrolPage() {
           </h1>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-14">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-14">
           {/* ---------------------------------------------------------- */}
           {/* Order summary — brief §6 requires all of this BEFORE payment */}
           {/* ---------------------------------------------------------- */}
@@ -61,8 +61,8 @@ export default async function EnrolPage() {
                   <h2 className="font-display text-xl text-ink-900">
                     {site.name}
                   </h2>
-                  <span className="rounded-xs bg-gold-500/20 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-gold-800">
-                    Regular: ${seats.anchorPrice}
+                  <span className="shrink-0 whitespace-nowrap rounded-xs bg-gold-500/20 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-gold-800">
+                    Regular: USD {seats.anchorPrice}
                   </span>
                 </div>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
@@ -79,12 +79,12 @@ export default async function EnrolPage() {
                 </div>
 
                 {seats.tier === "founding_five" ? (
-                  <p className="seat-live mt-3 inline-block rounded-xs bg-gold-500/18 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-800 font-medium">
+                  <p className="seat-live mt-3 inline-block rounded-xs bg-gold-500/18 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-800 font-medium">
                     {pricing.foundingFive.label} · {seats.foundingRemaining} of {pricing.foundingFive.seats} left at USD 550
                   </p>
                 ) : (
-                  <p className="seat-live mt-3 inline-block rounded-xs bg-gold-500/18 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-800 font-medium">
-                    {pricing.foundingCohort.label} · {seats.remaining} of {pricing.cohortCapacity} left at USD 695
+                  <p className="seat-live mt-3 inline-block rounded-xs bg-gold-500/18 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-800 font-medium">
+                    {pricing.foundingCohort.label} · {seats.tierRemaining} of {seats.tierCapacity} left at USD 695
                   </p>
                 )}
 
@@ -108,7 +108,7 @@ export default async function EnrolPage() {
                     key={label}
                     className="flex items-baseline justify-between gap-5 px-6 py-3.5 sm:px-7"
                   >
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-400">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.13em] text-ink-400">
                       {label}
                     </dt>
                     <dd className="text-right text-[14px] leading-snug text-ink-800">
@@ -120,7 +120,7 @@ export default async function EnrolPage() {
 
               {/* Inclusions ------------------------------------------ */}
               <div className="p-6 sm:p-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
                   What’s included
                 </p>
                 <ul className="mt-4 space-y-2.5">
@@ -140,7 +140,7 @@ export default async function EnrolPage() {
 
               {/* Refund terms ---------------------------------------- */}
               <div className="border-t border-ink-700/10 bg-paper-200/50 p-6 sm:p-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
                   Refund and Cancellation Policy
                 </p>
                 <p className="mt-3 text-[14px] leading-relaxed text-ink-400">
@@ -258,7 +258,7 @@ function Panel({
       </p>
       <Link
         href={href}
-        className="mt-8 inline-flex items-center justify-center whitespace-nowrap rounded-xs bg-ink-700 px-7 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-paper-100 transition-colors hover:bg-ink-900"
+        className="mt-8 inline-flex items-center justify-center rounded-xs bg-ink-700 px-5 py-4 text-center font-mono text-[11px] font-medium uppercase tracking-[0.1em] sm:px-7 sm:tracking-[0.14em] text-paper-100 transition-colors hover:bg-ink-900"
       >
         {cta}
       </Link>

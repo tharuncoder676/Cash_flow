@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Honeypot, useFillTimer } from "./FormGuard";
 import Odometer from "./Odometer";
-import { formatAED } from "@/lib/pricing";
+import { formatUSD } from "@/lib/pricing";
 
 /* ------------------------------------------------------------------ */
 /* The model                                                           */
@@ -13,7 +13,7 @@ const WEEKS = 13;
 const WEEKS_PER_MONTH = 4.333;
 
 type Inputs = {
-  /** Monthly sales, in AED. */
+  /** Monthly sales, in USD. */
   monthlySales: number;
   /** Cash in the bank the week the forecast starts. */
   openingCash: number;
@@ -32,7 +32,7 @@ const DEFAULTS: Inputs = {
 
 const DIRECT_COST_RATE = 0.62;
 /* Fixed cost is held as a SHARE of sales rather than an absolute figure.
-   Once monthly sales became an input, a hard AED 138k of overhead turned a
+   Once monthly sales became an input, a hard USD 138k of overhead turned a
    small business into a catastrophic loss-maker the moment you dragged
    revenue down — which would have been a modelling artefact, not a lesson.
    At 0.3286 the business clears roughly 5% net at every revenue, so the
@@ -77,8 +77,8 @@ export type ForecastPoint = {
  * suppliers and payroll do not wait. It is the shape of the problem the
  * course teaches, not a substitute for a real forecast — the UI says so.
  *
- * The business is profitable throughout. Gross margin is 38% on AED 420k of
- * monthly sales, against AED 138k of fixed cost — roughly AED 22k of monthly
+ * The business is profitable throughout. Gross margin is 38% on USD 420k of
+ * monthly sales, against USD 138k of fixed cost — roughly USD 22k of monthly
  * profit. Every cash problem the chart shows is a timing problem.
  */
 export function runForecast({
@@ -175,7 +175,7 @@ function smoothPath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-function compactAED(n: number): string {
+function compactUSD(n: number): string {
   const sign = n < 0 ? "-" : "";
   const abs = Math.abs(n);
   if (abs >= 1000) return `${sign}${Math.round(abs / 1000)}k`;
@@ -355,7 +355,7 @@ export default function ForecastModel() {
       {/* Header ------------------------------------------------------ */}
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-paper-100/10 px-5 py-3.5 sm:px-7">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
             13-week cash forecast
           </p>
           <p className="mt-1.5 font-display text-lg text-paper-100">
@@ -363,7 +363,7 @@ export default function ForecastModel() {
           </p>
           {/* A legend rather than end-of-line labels: the right padding is
               20px, and a label there collides with the week-13 point. */}
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]">
             <span className="flex items-center gap-2 text-paper-300/75">
               <svg width="18" height="4" aria-hidden="true">
                 <line x1="0" y1="2" x2="18" y2="2" stroke="#fbf8f1" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -379,13 +379,13 @@ export default function ForecastModel() {
           </div>
         </div>
         <p
-          className="tabular font-mono text-[10.5px] leading-relaxed text-paper-300/65 sm:text-right sm:text-[11px]"
+          className="tabular font-mono text-[11px] leading-relaxed text-paper-300/65 sm:text-right sm:text-[11px]"
           aria-hidden="true"
         >
-          Opening {compactAED(inputs.openingCash)}
+          Opening {compactUSD(inputs.openingCash)}
           <span className="sm:hidden"> · </span>
           <br className="hidden sm:inline" />
-          Sales {compactAED(inputs.monthlySales)}/mo
+          Sales {compactUSD(inputs.monthlySales)}/mo
         </p>
       </figcaption>
 
@@ -395,7 +395,7 @@ export default function ForecastModel() {
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full"
           role="img"
-          aria-label={`Line chart of closing cash across thirteen weeks. The low point is week ${low.week} at ${formatAED(Math.round(low.closing))}.`}
+          aria-label={`Line chart of closing cash across thirteen weeks. The low point is week ${low.week} at ${formatUSD(Math.round(low.closing))}.`}
         >
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -492,7 +492,7 @@ export default function ForecastModel() {
             fill="#fbf8f1"
             fillOpacity="0.4"
           >
-            {compactAED(inputs.openingCash)}
+            {compactUSD(inputs.openingCash)}
           </text>
 
           {/* Profit earned — dashed, because it is the "on paper" figure:
@@ -607,7 +607,7 @@ export default function ForecastModel() {
             fill="#fbf8f1"
             style={{ opacity: drawn ? 1 : 0, transition: liveTransition ? "none" : "opacity 0.5s 1.6s var(--ease-out-soft)" }}
           >
-            AED {compactAED(low.earned - low.closing)} gap
+            USD {compactUSD(low.earned - low.closing)} gap
           </text>
 
           {/* Low-point marker */}
@@ -674,21 +674,21 @@ export default function ForecastModel() {
         className="mx-5 mb-3.5 mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-paper-100/10 pt-3.5 sm:mx-7 sm:mb-4 sm:pt-4"
         aria-live="polite"
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper-300/65">
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-300/65">
           Low point
         </span>
         <span className="font-display text-2xl text-paper-100">
           Week {low.week}
         </span>
         <span
-          className={`tabular font-display text-2xl ${goesNegative ? "text-signal-low" : "text-gold-400"}`}
+          className={`tabular font-display text-2xl ${goesNegative ? "text-signal-low-dark" : "text-gold-400"}`}
         >
-          {formatAED(Math.round(low.closing))}
+          {formatUSD(Math.round(low.closing))}
         </span>
         <span className="w-full text-[13px] leading-[1.5] text-paper-300/65 sm:w-auto sm:flex-1 sm:pl-2 sm:text-sm">
           {goesNegative
-            ? `${compactAED(low.earned - inputs.openingCash)} of profit earned by then, and still overdrawn. Not a sales problem — all timing, and visible weeks out.`
-            : `Cash holds — but it sits ${compactAED(low.earned - low.closing)} below the profit you have earned. Move the sliders to see how little it takes to go negative.`}
+            ? `${compactUSD(low.earned - inputs.openingCash)} of profit earned by then, and still overdrawn. Not a sales problem — all timing, and visible weeks out.`
+            : `Cash holds — but it sits ${compactUSD(low.earned - low.closing)} below the profit you have earned. Move the sliders to see how little it takes to go negative.`}
         </span>
 
         {/* Motion that is about their money: the cash the timing change is
@@ -698,8 +698,8 @@ export default function ForecastModel() {
             {termsLead}{" "}
             {timingShift > 0 ? "frees" : "ties up"}{" "}
             <Odometer
-              value={formatAED(Math.abs(timingShift))}
-              className={`tabular font-display text-lg ${timingShift > 0 ? "text-gold-400" : "text-signal-low"}`}
+              value={formatUSD(Math.abs(timingShift))}
+              className={`tabular font-display text-lg ${timingShift > 0 ? "text-gold-400" : "text-signal-low-dark"}`}
             />{" "}
             at your lowest point.
           </p>
@@ -736,7 +736,7 @@ export default function ForecastModel() {
           min={50_000}
           max={2_000_000}
           step={10_000}
-          format={(v) => compactAED(v)}
+          format={(v) => compactUSD(v)}
         />
         <Slider
           label="Cash in the bank today"
@@ -745,7 +745,7 @@ export default function ForecastModel() {
           min={0}
           max={500_000}
           step={5_000}
-          format={(v) => compactAED(v)}
+          format={(v) => compactUSD(v)}
         />
       </div>
 
@@ -790,7 +790,7 @@ function Slider({
       <div className="flex items-baseline justify-between gap-3 pb-1">
         <label
           htmlFor={id}
-          className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper-300/60"
+          className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/60"
         >
           {label}
         </label>
@@ -882,7 +882,7 @@ function ForecastCapture({
         className="border-t border-paper-100/10 px-5 py-3.5 text-[13px] leading-relaxed text-paper-100 sm:px-7"
       >
         <span className="text-gold-400">Saved.</span> We&rsquo;ll email this
-        forecast — week {low.week}, {formatAED(Math.round(low.closing))} — to{" "}
+        forecast — week {low.week}, {formatUSD(Math.round(low.closing))} — to{" "}
         {sentTo}.
       </p>
     );
@@ -916,7 +916,7 @@ function ForecastCapture({
         <div className="flex-1">
           <label
             htmlFor={emailId}
-            className="block font-mono text-[10px] uppercase tracking-[0.16em] text-paper-300/70"
+            className="block font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/70"
           >
             Your email
           </label>
@@ -953,7 +953,7 @@ function ForecastCapture({
         </span>
       </label>
       {state === "error" && error && (
-        <p role="alert" className="mt-2 text-[13px] text-signal-low">
+        <p role="alert" className="mt-2 text-[13px] text-signal-low-dark">
           {error}
         </p>
       )}

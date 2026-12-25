@@ -163,7 +163,7 @@ export default function HomePage() {
                         {stat.unit}
                       </span>
                     </dt>
-                    <dd className="mt-1.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-ink-400">
+                    <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-400">
                       {stat.label}
                     </dd>
                   </div>
@@ -230,8 +230,7 @@ export default function HomePage() {
               eyebrow="The gap nobody budgets for"
               title={
                 <>
-                  Why profitable businesses
-                  <br className="hidden sm:block" /> still run short of cash
+                  Why profitable businesses still run short of cash
                 </>
               }
             />
@@ -340,7 +339,7 @@ export default function HomePage() {
         <SectionHeading
           eyebrow="Honest qualification"
           title="Who this is for — and who it isn’t."
-          lede="A cohort of fifteen only works if the right fifteen are in it. Read the right-hand column properly."
+          lede="A cohort of fifteen only works if the right fifteen are in it. Read the second list properly."
         />
 
         <div className="mt-7 grid gap-5 lg:grid-cols-2 lg:gap-8">
@@ -413,7 +412,7 @@ export default function HomePage() {
             eyebrow="How the founding programme works"
             title="Four weeks, in order."
             lede="Each week has one job. Nothing is bolted on to pad the runtime."
-            className="flex-1"
+            className="min-w-[min(100%,20rem)] flex-1"
           />
           {/* The full curriculum is a document, so hand over the document
               rather than sending the reader to another page to find it. */}
@@ -425,7 +424,7 @@ export default function HomePage() {
             >
               Download the curriculum
             </ButtonLink>
-            <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.13em] text-ink-400">
+            <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.13em] text-ink-400">
               PDF · {curriculumPdf.pages} pages
             </p>
           </div>
@@ -463,7 +462,7 @@ export default function HomePage() {
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-700">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-700">
                 Founding Cohort Limited to 15 Places
               </span>
               <h3 className="mt-1.5 font-display text-2xl text-ink-900">

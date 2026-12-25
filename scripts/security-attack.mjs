@@ -5,7 +5,8 @@
  *   node scripts/security-attack.mjs http://localhost:3200 --suite=prod
  *   node scripts/security-attack.mjs http://localhost:3100 --suite=payments
  *
- * prod      — against `next start`. Read-only.
+ * prod      — against `next start` with SUPABASE_URL blank. It posts one test
+ *             lead, which would otherwise land in the real database.
  * payments  — against `next dev` with SUPABASE_URL blank, so enrolments go to
  *             the .data/ JSON files. Forges and signs Stripe webhooks with
  *             STRIPE_WEBHOOK_SECRET from this process's environment, which must

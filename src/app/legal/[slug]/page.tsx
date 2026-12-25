@@ -44,7 +44,7 @@ export default async function LegalPage({
   return (
     <div className="bg-paper-100 min-h-screen">
       {/* Top Policy Switcher Header */}
-      <div className="border-b border-ink-700/10 bg-paper-200/90 backdrop-blur-md sticky top-[72px] z-40">
+      <div className="border-b border-ink-700/10 bg-paper-200/90 backdrop-blur-md sticky top-20 z-40">
         <Container width="narrow" className="py-3">
           <div className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-1">
             <Link
@@ -62,7 +62,7 @@ export default async function LegalPage({
                   <Link
                     key={d.slug}
                     href={`/legal/${d.slug}`}
-                    className={`rounded-xs px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] transition-all whitespace-nowrap ${
+                    className={`rounded-xs px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-all whitespace-nowrap ${
                       isActive
                         ? "bg-ink-900 text-gold-400 font-bold shadow-xs"
                         : "text-ink-400 hover:text-ink-900 hover:bg-paper-100/80"
@@ -111,7 +111,7 @@ export default async function LegalPage({
             role="note"
             className="mt-10 rounded-xs border-l-2 border-signal-low bg-signal-low/6 p-6"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-signal-low">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal-low">
               Awaiting legal review — not in force
             </p>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-400">
@@ -175,7 +175,7 @@ export default async function LegalPage({
               <Link
                 key={d.slug}
                 href={`/legal/${d.slug}`}
-                className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ink-900"
               >
                 {d.title}
               </Link>

@@ -58,7 +58,7 @@ export default async function CoursePage() {
       {/* ============================================================ */}
       <section className="bg-ink-700 py-16 text-paper-100 sm:py-24">
         <Container width="wide">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
             <div data-reveal="up">
               <Eyebrow tone="cream" className="mb-6">
                 Founding cohort · {pricing.cohortCapacity} places
@@ -87,7 +87,7 @@ export default async function CoursePage() {
                     <dt className="font-display text-2xl text-paper-100">
                       {v}
                     </dt>
-                    <dd className="mt-1.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-paper-300/65">
+                    <dd className="mt-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-paper-300/65">
                       {l}
                     </dd>
                   </div>
@@ -191,13 +191,13 @@ export default async function CoursePage() {
             eyebrow="The four-week curriculum"
             title="Every lesson, in order."
             lede="Short self-paced lessons through the week, one live application session with Carl to put them to work."
-            className="flex-1"
+            className="min-w-[min(100%,20rem)] flex-1"
           />
           <div data-reveal="up" className="shrink-0">
             <ButtonLink href={curriculumPdf.href} variant="gold">
               Download the curriculum
             </ButtonLink>
-            <p className="mt-2.5 text-center font-mono text-[10px] uppercase tracking-[0.13em] text-ink-400">
+            <p className="mt-2.5 text-center font-mono text-[11px] uppercase tracking-[0.13em] text-ink-400">
               PDF · {curriculumPdf.pages} pages · {curriculumPdf.size}
             </p>
           </div>
@@ -262,7 +262,7 @@ export default async function CoursePage() {
                   key={k}
                   className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
                 >
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
                     {k}
                   </dt>
                   <dd className="text-[15px] text-ink-900">{v}</dd>
@@ -377,6 +377,7 @@ export default async function CoursePage() {
             active={seats.tier === "founding_five"}
             features={pricing.foundingFive.features}
             note="Limited to the first 5 participants."
+            footnote="All five places taken"
           />
 
           <FoundingTierCard
@@ -385,12 +386,13 @@ export default async function CoursePage() {
             anchorPrice={pricing.foundingCohort.anchorPrice}
             badge={
               seats.tier === "founding_cohort"
-                ? `${seats.remaining} of ${pricing.cohortCapacity} Places Left`
+                ? `${seats.tierRemaining} of ${seats.tierCapacity} Available`
                 : "Next Tier"
             }
             active={seats.tier === "founding_cohort"}
             features={pricing.foundingCohort.features}
             note="Limited to the next 10 participants."
+            footnote="Opens when the first five are taken"
           />
         </div>
 
@@ -401,8 +403,8 @@ export default async function CoursePage() {
           </p>
         </div>
 
-        <div className="mx-auto mt-8 max-w-2xl text-center">
-          <p className="text-[15px] leading-relaxed text-ink-400">
+        <div className="mx-auto mt-8 max-w-3xl text-center">
+          <p className="mx-auto max-w-2xl text-[15px] leading-relaxed text-ink-400">
             {pricing.taxNote} {pricing.paymentTerms}{" "}
             {seats.soldOut
               ? "This founding cohort is now full."
@@ -486,7 +488,7 @@ export default async function CoursePage() {
               Email Carl
             </ButtonLink>
           </div>
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
             {contact.hours}
           </p>
         </div>
@@ -510,8 +512,8 @@ export default async function CoursePage() {
 
       <StickyEnrol
         price={formatUSD(seats.amount)}
-        remaining={seats.remaining}
-        capacity={pricing.cohortCapacity}
+        remaining={seats.tierRemaining}
+        capacity={seats.tierCapacity}
         soldOut={seats.soldOut}
         cta={cta}
       />
@@ -527,7 +529,7 @@ export default async function CoursePage() {
           <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-paper-300/70">
             {seats.soldOut
               ? "This cohort is full. The waitlist gets first refusal on the next one."
-              : `${seats.remaining} of ${pricing.cohortCapacity} places remain at ${formatUSD(seats.amount)}.`}
+              : `${seats.tierRemaining} of ${seats.tierCapacity} places remain at ${formatUSD(seats.amount)}.`}
           </p>
           <div className="mt-10">
             <ButtonLink href={cta.href} variant="gold">
@@ -552,10 +554,10 @@ function PriceCard({
   return (
     <div className="rounded-xs border border-paper-100/15 bg-ink-900/60 p-7 backdrop-blur-sm sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper-300/65">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-300/65">
           {seats.tierLabel}
         </p>
-        <span className="rounded-xs bg-gold-500/20 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-gold-400">
+        <span className="shrink-0 whitespace-nowrap rounded-xs bg-gold-500/20 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-gold-400">
           Regular: USD {seats.anchorPrice}
         </span>
       </div>
@@ -572,10 +574,10 @@ function PriceCard({
 
       <div className="mt-6 border-t border-paper-100/12 pt-5">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper-300/65">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-300/65">
             Founding cohort places left
           </span>
-          <span className="tabular font-display text-xl text-gold-500">
+          <span className="tabular shrink-0 font-display text-xl text-gold-500">
             {seats.remaining} / {pricing.cohortCapacity}
           </span>
         </div>
@@ -598,7 +600,7 @@ function PriceCard({
         {cta.label}
       </ButtonLink>
 
-      <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-paper-300/65">
+      <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-paper-300/65">
         {cohortStartLabel()}
       </p>
     </div>
@@ -613,6 +615,7 @@ function FoundingTierCard({
   active,
   features,
   note,
+  footnote,
 }: {
   name: string;
   amount: number;
@@ -621,22 +624,24 @@ function FoundingTierCard({
   active: boolean;
   features: readonly string[];
   note: string;
+  /** Shown on the tier that is not on sale. */
+  footnote: string;
 }) {
   const card = (
     <div
       className={`flex flex-col justify-between rounded-xs border p-8 transition-colors ${
         active
           ? "border-gold-600/70 bg-paper-50"
-          : "border-ink-700/12 bg-paper-50/50 opacity-80"
+          : "border-ink-700/12 bg-paper-50/50"
       }`}
     >
       <div>
         <div className="flex items-baseline justify-between gap-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-400">
             {name}
           </p>
           <span
-            className={`rounded-xs px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] ${
+            className={`shrink-0 whitespace-nowrap rounded-xs px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${
               active
                 ? "bg-gold-500/20 text-gold-800 font-semibold"
                 : "bg-ink-700/8 text-ink-400"
@@ -665,8 +670,8 @@ function FoundingTierCard({
       </div>
 
       <div className="mt-6 pt-4 border-t border-ink-700/8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
-          {active ? "Currently available for checkout" : "Auto-activates based on places"}
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-400">
+          {active ? "Current price" : footnote}
         </p>
       </div>
     </div>

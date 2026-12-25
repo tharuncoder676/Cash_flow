@@ -17,6 +17,9 @@ export type SeatState = {
   anchorPrice: number;
   /** Founding-five places still available (out of 5), 0 once taken >= 5. */
   foundingRemaining: number;
+  /** Places left at the current price, out of `tierCapacity`. */
+  tierRemaining: number;
+  tierCapacity: number;
   soldOut: boolean;
 };
 
@@ -54,6 +57,12 @@ export function resolveSeats(taken: number): SeatState {
     tierLabel,
     anchorPrice: 995,
     foundingRemaining: foundingFiveRemaining,
+    tierRemaining: isFoundingFive
+      ? foundingFiveRemaining
+      : pricing.cohortCapacity - safeTaken,
+    tierCapacity: isFoundingFive
+      ? pricing.foundingFive.seats
+      : pricing.cohortCapacity - pricing.foundingFive.seats,
     soldOut: safeTaken >= pricing.cohortCapacity,
   };
 }

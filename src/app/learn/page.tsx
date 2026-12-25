@@ -40,14 +40,14 @@ export default function LearnPage() {
                 className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-6 py-5 sm:px-8"
               >
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-700">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-700">
                     {week.label}
                   </p>
                   <p className="mt-1.5 font-display text-lg text-ink-900">
                     {week.title}
                   </p>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-300">
                   {week.lessons.length} lesson
                   {week.lessons.length === 1 ? "" : "s"}
                 </span>

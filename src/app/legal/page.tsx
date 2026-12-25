@@ -58,7 +58,7 @@ export default function LegalIndexPage() {
                     <span className="font-mono text-[11px] tracking-[0.16em] text-gold-700">
                       0{idx + 1}
                     </span>
-                    <span className="rounded-xs border border-gold-600/25 bg-gold-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-700">
+                    <span className="rounded-xs border border-gold-600/25 bg-gold-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-700">
                       {DOC_BADGES[doc.slug] || "Policy"}
                     </span>
                   </div>
