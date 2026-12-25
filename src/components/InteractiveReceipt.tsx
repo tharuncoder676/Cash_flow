@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import CashFlowMark from "./CashFlowMark";
-import { site, carl, whatsappUrl } from "@/content/course";
+import { site, carl, contact, whatsappUrl } from "@/content/course";
 
 export type ReceiptData = {
   orderId: string;
@@ -20,13 +20,10 @@ export type ReceiptData = {
 export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
   const [copied, setCopied] = useState(false);
   const [isPrinting, setIsPrinting] = useState(true);
-  const [isDispensed, setIsDispensed] = useState(true);
   const [feedKey, setFeedKey] = useState(0);
 
-  // Automatically trigger feed animation on initial load
+  // Stop the printing LED pulse once the dispenser feed animation finishes
   useEffect(() => {
-    setIsPrinting(true);
-    setIsDispensed(true);
     const timer = setTimeout(() => {
       setIsPrinting(false);
     }, 2400);
@@ -43,7 +40,6 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
 
   const handlePrintReceiptClick = () => {
     // Retrigger the mechanical dispenser feed animation
-    setIsDispensed(true);
     setIsPrinting(true);
     setFeedKey((k) => k + 1);
   };
@@ -173,9 +169,8 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
       {/* 2. THE THERMAL RECEIPT EMERGING DIRECTLY FROM THE DISPENSER SLIT          */}
       {/* ========================================================================= */}
       <div className="relative z-20 -mt-6 pt-6 overflow-hidden">
-        {isDispensed && (
-          <div
-            key={feedKey}
+        <div
+          key={feedKey}
             className="animate-thermal-feed receipt-serrated-top mx-auto w-full max-w-[420px] bg-[#FCFAF5] text-ink-900 shadow-[0_25px_50px_rgba(15,23,42,0.2)] border-x border-b border-ink-900/15"
             style={{
               filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.14))",
@@ -199,7 +194,7 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
                   Sharjah Publishing City Free Zone, Sharjah, UAE
                 </p>
                 <p className="font-mono text-[9.5px] text-ink-500">
-                  support@independentadvisors.ai · 0% UAE Free Zone VAT
+                  {contact.email} · Independent Advisors FZE
                 </p>
 
                 <div className="mt-3 inline-block rounded-xs bg-ink-900 px-2.5 py-0.5 text-paper-100 font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
@@ -323,7 +318,6 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
 
             </div>
           </div>
-        )}
       </div>
 
       {/* ========================================================================= */}

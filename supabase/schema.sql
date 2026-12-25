@@ -48,6 +48,12 @@ create index if not exists enrolments_active_idx
   where revoked_at is null;
 
 -- revokeEnrolmentByPaymentIntent() looks up by payment intent on refund.
+-- Unique partial index guarantees a single PaymentIntent can never be recorded
+-- as two separate enrolments.
+create unique index if not exists enrolments_payment_intent_uniq
+  on public.enrolments (stripe_payment_intent_id)
+  where stripe_payment_intent_id is not null;
+
 create index if not exists enrolments_payment_intent_idx
   on public.enrolments (stripe_payment_intent_id);
 
@@ -89,7 +95,7 @@ alter table public.leads      enable row level security;
 -- service-role key — held by the server, never by the browser — can read or
 -- write these tables.
 
--- Revoke the default grants Supabase gives the API roles, so a future policy
--- added by mistake still cannot expose payment data without a second step.
-revoke all on public.enrolments from anon, authenticated;
-revoke all on public.leads      from anon, authenticated;
+-- Revoke the default grants Supabase gives the API roles AND public, so a future
+-- policy added by mistake still cannot expose payment data without a second step.
+revoke all on public.enrolments from public, anon, authenticated;
+revoke all on public.leads      from public, anon, authenticated;

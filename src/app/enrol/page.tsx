@@ -148,6 +148,7 @@ export default async function EnrolPage() {
                   <Link
                     href="/legal/refunds"
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="text-gold-700 underline underline-offset-4"
                   >
                     refund policy
@@ -156,6 +157,7 @@ export default async function EnrolPage() {
                   <Link
                     href="/legal/terms"
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="text-gold-700 underline underline-offset-4"
                   >
                     terms of sale
@@ -164,6 +166,7 @@ export default async function EnrolPage() {
                   <Link
                     href="/legal/disclaimer"
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="text-gold-700 underline underline-offset-4"
                   >
                     training disclaimer

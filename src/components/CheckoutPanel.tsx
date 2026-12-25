@@ -46,7 +46,7 @@ export default function CheckoutPanel({
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ termsAccepted: true }),
     });
 
     if (!res.ok) {
@@ -119,6 +119,7 @@ export default function CheckoutPanel({
             <Link
               href="/legal/terms"
               target="_blank"
+              rel="noopener noreferrer"
               className="text-gold-700 underline underline-offset-4 hover:text-gold-800"
             >
               Course Terms of Sale
@@ -127,6 +128,7 @@ export default function CheckoutPanel({
             <Link
               href="/legal/refunds"
               target="_blank"
+              rel="noopener noreferrer"
               className="text-gold-700 underline underline-offset-4 hover:text-gold-800"
             >
               Refund and Cancellation Policy
@@ -135,6 +137,7 @@ export default function CheckoutPanel({
             <Link
               href="/legal/privacy"
               target="_blank"
+              rel="noopener noreferrer"
               className="text-gold-700 underline underline-offset-4 hover:text-gold-800"
             >
               Privacy Policy
@@ -143,6 +146,7 @@ export default function CheckoutPanel({
             <Link
               href="/legal/disclaimer"
               target="_blank"
+              rel="noopener noreferrer"
               className="text-gold-700 underline underline-offset-4 hover:text-gold-800"
             >
               Training Disclaimer

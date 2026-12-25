@@ -1,12 +1,12 @@
 import "server-only";
 import Stripe from "stripe";
+import { site } from "@/content/course";
 
 /**
  * Server-side Stripe client.
  *
  * The secret key is read lazily so that pages which do not touch payments
- * still render in an environment without it configured — useful while the
- * client's UAE Stripe entity is still being set up.
+ * still render in an environment without it configured.
  */
 let cached: Stripe | null = null;
 
@@ -20,7 +20,11 @@ export function getStripe(): Stripe {
     );
   }
 
-  cached = new Stripe(key, { typescript: true });
+  cached = new Stripe(key, {
+    typescript: true,
+    timeout: 15_000,
+    maxNetworkRetries: 2,
+  });
   return cached;
 }
 
@@ -33,22 +37,34 @@ export function paymentsConfigured(): boolean {
 }
 
 /**
- * Absolute origin for Stripe's return_url.
- *
- * Server-side only, and used for nothing else — canonical URLs and the sitemap
- * come from `site.url` in the content file.
- *
- * Preview deployments each get their own hostname, so an explicit value cannot
- * be right for all of them. VERCEL_URL is set per deployment and points at the
- * deployment being served, which sends the buyer back to the same preview they
- * paid on rather than to production.
+ * Validates and returns the absolute site origin for Stripe's return_url and
+ * transactional email links. Refuses non-HTTP(S) schemes and enforces HTTPS
+ * in production to prevent open-redirect or scheme-injection misconfiguration.
  */
 export function getSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  const isProd = process.env.NODE_ENV === "production";
+
+  const validate = (raw: string | undefined): string | null => {
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw.trim());
+      const isLocal =
+        parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+      if (parsed.protocol === "https:") return parsed.origin;
+      if (!isProd && parsed.protocol === "http:" && isLocal) return parsed.origin;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const explicit = validate(process.env.NEXT_PUBLIC_SITE_URL);
   if (explicit) return explicit;
 
-  const vercel = process.env.VERCEL_URL;
-  if (vercel) return `https://${vercel.replace(/\/$/, "")}`;
+  const vercel = process.env.VERCEL_URL
+    ? validate(`https://${process.env.VERCEL_URL.replace(/^https?:\/\//, "")}`)
+    : null;
+  if (vercel) return vercel;
 
-  return "http://localhost:3100";
+  return isProd ? site.url : "http://localhost:3100";
 }

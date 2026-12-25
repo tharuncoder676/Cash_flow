@@ -5,8 +5,10 @@ import { resolveSeats, toMinorUnits, cohortStartLabel } from "@/lib/pricing";
 import { pricing, site, included } from "@/content/course";
 import { isValidEmail } from "@/lib/leads";
 import {
+  NO_STORE_HEADERS,
   RequestBodyError,
   clientIp,
+  isJsonContentType,
   isSameOrigin,
   rateLimit,
   readJsonBody,
@@ -15,35 +17,63 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** Stripe Checkout minimum expiration window (30 minutes) limits stale-tier oversell windows. */
+const CHECKOUT_EXPIRY_SECONDS = 30 * 60;
+
 /**
  * Create an embedded Checkout Session for one place in the founding cohort.
  *
- * The price is resolved on the server from the number of places already sold.
- * The client never sends an amount — if it did, a user could pay AED 1 for a
- * seat by editing the request.
+ * The price is resolved exclusively on the server from live paid enrolments.
+ * Client payloads can never influence price, currency, product, or seat count.
  */
 export async function POST(request: Request) {
   if (!paymentsConfigured()) {
     return NextResponse.json(
       { error: "Payments are not configured yet." },
-      { status: 503 },
+      { status: 503, headers: NO_STORE_HEADERS },
     );
   }
 
   if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    return NextResponse.json(
+      { error: "Forbidden." },
+      { status: 403, headers: NO_STORE_HEADERS },
+    );
   }
 
-  // Every call creates a real Stripe Checkout Session. The embedded checkout
-  // can re-request one on remount, so this is generous for a person and
-  // still stops a script minting sessions in a loop.
-  const limited = rateLimit(`checkout:${clientIp(request)}`, 10, 10 * 60_000);
-  if (!limited.ok) {
+  if (!isJsonContentType(request)) {
+    return NextResponse.json(
+      { error: "Unsupported media type." },
+      { status: 415, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  const ip = clientIp(request);
+  const ipLimited = rateLimit(`checkout:ip:${ip}`, 10, 10 * 60_000);
+  if (!ipLimited.ok) {
     return NextResponse.json(
       { error: "Too many attempts. Please wait a few minutes and try again." },
       {
         status: 429,
-        headers: { "Retry-After": String(limited.retryAfterSeconds) },
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Retry-After": String(ipLimited.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
+  // Secondary global burst limit protects against distributed session-minting floods.
+  const globalLimited = rateLimit("checkout:global", 40, 10 * 60_000);
+  if (!globalLimited.ok) {
+    return NextResponse.json(
+      { error: "Checkout is temporarily busy. Please try again in a moment." },
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Retry-After": String(globalLimited.retryAfterSeconds),
+        },
       },
     );
   }
@@ -53,14 +83,30 @@ export async function POST(request: Request) {
     body = await readJsonBody(request, 2_000);
   } catch (err) {
     const status = err instanceof RequestBodyError ? err.status : 400;
-    return NextResponse.json({ error: "Invalid request." }, { status });
+    return NextResponse.json(
+      { error: "Invalid request." },
+      { status, headers: NO_STORE_HEADERS },
+    );
   }
 
-  // Optional: Stripe collects the email itself. If one is sent it must be a
-  // real address — the previous check only asked whether it contained "@".
-  const email = isValidEmail(body.email)
-    ? body.email.trim().toLowerCase()
-    : undefined;
+  // Require explicit terms confirmation from the UI before creating a Stripe session.
+  if (body.termsAccepted !== true) {
+    return NextResponse.json(
+      { error: "Please accept the terms and policies before proceeding to payment." },
+      { status: 400, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  let email: string | undefined;
+  if (body.email !== undefined && body.email !== null && body.email !== "") {
+    if (!isValidEmail(body.email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
+    }
+    email = body.email.trim().toLowerCase();
+  }
 
   const taken = await countEnrolments();
   const seats = resolveSeats(taken);
@@ -68,12 +114,14 @@ export async function POST(request: Request) {
   if (seats.soldOut) {
     return NextResponse.json(
       { error: "sold_out", waitlistUrl: "/waitlist" },
-      { status: 409 },
+      { status: 409, headers: NO_STORE_HEADERS },
     );
   }
 
   const stripe = getStripe();
   const siteUrl = getSiteUrl();
+  const expectedAmountMinor = toMinorUnits(seats.amount);
+  const expiresAt = Math.floor(Date.now() / 1000) + CHECKOUT_EXPIRY_SECONDS;
 
   const description = [
     `${cohortStartLabel()}.`,
@@ -83,13 +131,9 @@ export async function POST(request: Request) {
 
   try {
     const session = await stripe.checkout.sessions.create({
-      // "embedded" was renamed "embedded_page" in the Stripe API. The SDK's
-      // ui_mode type is a union with a catch-all string, so the old value
-      // type-checked and built cleanly and only failed at the API call.
       ui_mode: "embedded_page",
       mode: "payment",
-      // Stripe returns to this URL with the session id so the success page
-      // can confirm the payment server-side before showing anything.
+      expires_at: expiresAt,
       return_url: `${siteUrl}/enrol/success?session_id={CHECKOUT_SESSION_ID}`,
       customer_email: email,
       line_items: [
@@ -97,7 +141,7 @@ export async function POST(request: Request) {
           quantity: 1,
           price_data: {
             currency: pricing.currency.toLowerCase(),
-            unit_amount: toMinorUnits(seats.amount),
+            unit_amount: expectedAmountMinor,
             product_data: {
               name: `${site.name} — founding cohort`,
               description,
@@ -105,15 +149,21 @@ export async function POST(request: Request) {
           },
         },
       ],
-      // Carried through to the webhook, which is the only thing that grants
-      // access. Keeps the seat price auditable after the fact.
+      // Verified by the Stripe webhook before granting access.
       metadata: {
         product: "cash-flow-mastery-founding",
         tier: seats.tier,
         seatNumber: String(taken + 1),
+        expectedAmountMinor: String(expectedAmountMinor),
+        currency: pricing.currency.toUpperCase(),
       },
       payment_intent_data: {
         description: `${site.name} founding cohort — place ${taken + 1}`,
+        metadata: {
+          product: "cash-flow-mastery-founding",
+          tier: seats.tier,
+          seatNumber: String(taken + 1),
+        },
       },
       consent_collection: { terms_of_service: "required" },
       custom_text: {
@@ -124,17 +174,20 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({
-      clientSecret: session.client_secret,
-      tier: seats.tier,
-      amount: seats.amount,
-      currency: pricing.currency,
-    });
+    return NextResponse.json(
+      {
+        clientSecret: session.client_secret,
+        tier: seats.tier,
+        amount: seats.amount,
+        currency: pricing.currency,
+      },
+      { headers: NO_STORE_HEADERS },
+    );
   } catch (err) {
     console.error("[checkout] failed to create session", err);
     return NextResponse.json(
       { error: "Could not start checkout. Please try again." },
-      { status: 500 },
+      { status: 500, headers: NO_STORE_HEADERS },
     );
   }
 }

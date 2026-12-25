@@ -1,25 +1,27 @@
 import "server-only";
-import { site, pricing, contact, whatsappUrl } from "@/content/course";
+import { carl, contact, curriculumPdf, site } from "@/content/course";
+import { isValidEmail } from "@/lib/leads";
+import { escapeHtml, sanitizeHtmlFragment, stripCrlf } from "@/lib/security";
+import { getSiteUrl } from "@/lib/stripe";
 
 /**
  * Resend Email Infrastructure.
  *
- * Uses native fetch to interact with Resend REST API (https://api.resend.com).
- * Zero extra bundle dependencies, instant execution, and maximum serverless reliability.
+ * Uses native fetch with explicit timeouts to interact with the Resend REST API.
+ * All dynamic fields are HTML-escaped and CRLF-stripped before dispatch.
  */
 
 const RESEND_API_URL = "https://api.resend.com/emails";
-const RESEND_AUDIENCES_URL = "https://api.resend.com/audiences";
+const FETCH_TIMEOUT_MS = 15_000;
 
 function getApiKey(): string | null {
   return process.env.RESEND_API_KEY ?? null;
 }
 
 function getFromAddress(): string {
-  return (
-    process.env.EMAIL_FROM ||
-    `Carl Reader <carl@cashflowmastery.co>`
-  );
+  const configured = process.env.EMAIL_FROM?.trim();
+  if (configured) return stripCrlf(configured);
+  return `${carl.name} <${contact.email}>`;
 }
 
 export type EnrolmentEmailProps = {
@@ -32,7 +34,7 @@ export type EnrolmentEmailProps = {
 };
 
 /**
- * Sends a high-contrast luxury onboarding email to a newly enrolled founding student.
+ * Sends a confirmation & onboarding email to a newly enrolled founding student.
  */
 export async function sendEnrolmentConfirmationEmail(
   props: EnrolmentEmailProps,
@@ -45,19 +47,38 @@ export async function sendEnrolmentConfirmationEmail(
     return { success: false, error: "RESEND_API_KEY not set" };
   }
 
+  const recipient = stripCrlf(props.to).toLowerCase();
+  if (!isValidEmail(recipient)) {
+    console.warn("[email] Refusing to send welcome email to invalid address");
+    return { success: false, error: "Invalid recipient email" };
+  }
+
+  const safeCurrency = /^[A-Z]{3}$/.test(props.currency.toUpperCase())
+    ? props.currency.toUpperCase()
+    : "USD";
+
   const amountFormatted = (props.amountMinor / 100).toLocaleString("en-US", {
     style: "currency",
-    currency: props.currency || "USD",
+    currency: safeCurrency,
   });
 
-  const studentName = props.name?.trim() || "Founding Member";
+  const safeStudentName = escapeHtml(props.name?.trim() || "Founding Member");
+  const safeEnrolmentId = escapeHtml(stripCrlf(props.enrolmentId));
+  const safeTier = escapeHtml(stripCrlf(props.tier).replace(/_/g, " ").toUpperCase());
+  const safeAmount = escapeHtml(amountFormatted);
+  const safeCurriculumUrl = escapeHtml(`${getSiteUrl()}${curriculumPdf.href}`);
+  const safeContactEmail = escapeHtml(contact.email);
+  const safeContactPhone = escapeHtml(contact.phone);
+  const safeBrandName = escapeHtml(site.name);
+  const safeParentName = escapeHtml(site.parentBrand.name);
+  const safeCarlName = escapeHtml(carl.name);
 
   const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Welcome to Cash Flow Mastery</title>
+  <title>Welcome to ${safeBrandName}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #050e24; color: #fbf8f1; margin: 0; padding: 30px 15px; }
     .card { max-width: 600px; margin: 0 auto; background-color: #0a1631; border: 1px solid rgba(212,162,76,0.3); border-radius: 4px; overflow: hidden; }
@@ -81,38 +102,38 @@ export async function sendEnrolmentConfirmationEmail(
     </div>
     <div class="content">
       <span class="badge">Founding Cohort Confirmed</span>
-      <h1 class="h1">Welcome, ${studentName}.</h1>
-      <p>Your place in the founding cohort of <strong>Cash Flow Mastery</strong> is officially secured and recorded on our ledger.</p>
-      
+      <h1 class="h1">Welcome, ${safeStudentName}.</h1>
+      <p>Your place in the founding cohort of <strong>${safeBrandName}</strong> is officially secured and recorded on our ledger.</p>
+
       <div class="receipt-box">
-        <div class="receipt-row"><span>MEMBER REF:</span><span>${props.enrolmentId}</span></div>
-        <div class="receipt-row"><span>COHORT TIER:</span><span>${props.tier.toUpperCase()}</span></div>
+        <div class="receipt-row"><span>MEMBER REF:</span><span>${safeEnrolmentId}</span></div>
+        <div class="receipt-row"><span>COHORT TIER:</span><span>${safeTier}</span></div>
         <div class="receipt-row"><span>PAYMENT STATUS:</span><span>PAID IN FULL</span></div>
-        <div class="receipt-row receipt-total"><span>TOTAL INVESTMENT:</span><span>${amountFormatted}</span></div>
+        <div class="receipt-row receipt-total"><span>TOTAL INVESTMENT:</span><span>${safeAmount}</span></div>
       </div>
 
-      <h3 style="color: #fbf8f1; margin-top: 24px; font-size: 16px;">Next Steps & Preparation:</h3>
+      <h3 style="color: #fbf8f1; margin-top: 24px; font-size: 16px;">Next Steps &amp; Preparation:</h3>
       <ol style="padding-left: 20px; color: #ddd0b4;">
-        <li style="margin-bottom: 10px;"><strong>Calendar Invitations:</strong> You will receive Google Calendar & Zoom invites with direct links for all 4 live weekly sessions prior to our kickoff date.</li>
-        <li style="margin-bottom: 10px;"><strong>Course Workbook:</strong> Download your 13-week cash forecasting framework and pre-work syllabus below.</li>
-        <li style="margin-bottom: 10px;"><strong>Direct Access:</strong> Save Carl's direct WhatsApp line for any private questions before Week 1.</li>
+        <li style="margin-bottom: 10px;"><strong>Calendar Invitations:</strong> You will receive calendar and live-session links for all 4 weekly sessions prior to our kickoff date.</li>
+        <li style="margin-bottom: 10px;"><strong>Course Curriculum:</strong> Download the full four-week programme overview below.</li>
+        <li style="margin-bottom: 10px;"><strong>Direct Access:</strong> Reply to this email or message Carl directly with any pre-cohort questions.</li>
       </ol>
 
-      <center>
-        <a href="https://cash-flow-mastery.vercel.app/cash-flow-mastery-curriculum.pdf" class="btn">Download 13-Week Syllabus & Workbook</a>
-      </center>
+      <p style="text-align: center;">
+        <a href="${safeCurriculumUrl}" class="btn">Download Programme Curriculum (PDF)</a>
+      </p>
 
       <p style="margin-top: 30px; font-size: 14px; color: #ddd0b4;">
         I look forward to working through your numbers together and giving you complete forward visibility over your cash.
       </p>
       <p style="font-size: 14px; color: #fbf8f1; margin-bottom: 0;">
-        <strong>Carl Reader</strong><br />
-        <span style="color: #d4a24c; font-size: 12px;">Independent Advisors · Dubai, UAE</span>
+        <strong>${safeCarlName}</strong><br />
+        <span style="color: #d4a24c; font-size: 12px;">${safeParentName} · UAE</span>
       </p>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} Cash Flow Mastery by Independent Advisors. All rights reserved.<br />
-      Need assistance? Contact <a href="mailto:carl@cashflowmastery.co" style="color: #d4a24c;">carl@cashflowmastery.co</a> or WhatsApp +971 50 123 4567.
+      © ${new Date().getFullYear()} ${safeBrandName} by ${safeParentName}. All rights reserved.<br />
+      Need assistance? Contact <a href="mailto:${safeContactEmail}" style="color: #d4a24c;">${safeContactEmail}</a> or WhatsApp ${safeContactPhone}.
     </div>
   </div>
 </body>
@@ -128,29 +149,32 @@ export async function sendEnrolmentConfirmationEmail(
       },
       body: JSON.stringify({
         from: getFromAddress(),
-        to: [props.to],
-        subject: `Welcome to Cash Flow Mastery — Your Founding Cohort Confirmation (${props.enrolmentId})`,
+        to: [recipient],
+        subject: stripCrlf(
+          `Welcome to ${site.name} — Founding Cohort Confirmation (${props.enrolmentId})`,
+        ),
         html,
       }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     if (!res.ok) {
       const errorText = await res.text();
       console.error("[email] Resend API error:", res.status, errorText);
-      return { success: false, error: errorText };
+      return { success: false, error: `Resend HTTP ${res.status}` };
     }
 
-    const data = await res.json();
-    console.info(`[email] Welcome email delivered to ${props.to} (ID: ${data.id})`);
+    const data = (await res.json()) as { id?: string };
+    console.info(`[email] Welcome email delivered (ID: ${data.id ?? "unknown"})`);
     return { success: true, id: data.id };
   } catch (err) {
     console.error("[email] Failed to send welcome email:", err);
-    return { success: false, error: String(err) };
+    return { success: false, error: "Dispatch failed" };
   }
 }
 
 /**
- * Broadcast an email to a list of recipients (e.g. Waitlist, Diagnostic Leads, or Enrolled).
+ * Broadcasts an email to a vetted list of consenting recipients.
  */
 export async function sendEmailBroadcast(props: {
   recipients: string[];
@@ -162,11 +186,14 @@ export async function sendEmailBroadcast(props: {
     throw new Error("RESEND_API_KEY is not configured.");
   }
 
+  const safeSubject = stripCrlf(props.subject).slice(0, 200);
+  const safeHtml = sanitizeHtmlFragment(props.htmlContent);
+  const validRecipients = props.recipients.filter((r) => isValidEmail(r));
+
   let sent = 0;
   let errors = 0;
 
-  // Send batch via Resend
-  for (const recipient of props.recipients) {
+  for (const recipient of validRecipients) {
     try {
       const res = await fetch(RESEND_API_URL, {
         method: "POST",
@@ -177,9 +204,10 @@ export async function sendEmailBroadcast(props: {
         body: JSON.stringify({
           from: getFromAddress(),
           to: [recipient],
-          subject: props.subject,
-          html: props.htmlContent,
+          subject: safeSubject,
+          html: safeHtml,
         }),
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
 
       if (res.ok) sent++;
@@ -189,5 +217,5 @@ export async function sendEmailBroadcast(props: {
     }
   }
 
-  return { total: props.recipients.length, sent, errors };
+  return { total: validRecipients.length, sent, errors };
 }

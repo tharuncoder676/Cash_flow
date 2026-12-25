@@ -1,99 +1,179 @@
 import "server-only";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
- * Request guards shared by the public POST endpoints.
+ * Shared server-side security primitives.
  *
- * Deliberately NOT applied to the Stripe webhook: Stripe calls it from its own
- * servers with no browser Origin, in bursts, and it is already authenticated by
- * signature verification — throttling it would drop real payments.
+ * Covers:
+ * - Origin / CSRF / Content-Type enforcement
+ * - Anti-spoofing client IP extraction & sliding-window rate limiting
+ * - Constant-time bearer secret verification
+ * - Stream-capped JSON & raw body readers (memory-exhaustion protection)
+ * - HTML escaping, CRLF header-injection stripping, broadcast HTML sanitizing,
+ *   prototype-pollution-safe JSON context sanitizing, and Stripe ID validation
  */
 
+export const NO_STORE_HEADERS: Record<string, string> = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, private",
+  Pragma: "no-cache",
+  Expires: "0",
+};
+
 /* ------------------------------------------------------------------ */
-/* Origin check (item 7)                                               */
+/* Origin & Content-Type checks (CSRF defense-in-depth)                */
 /* ------------------------------------------------------------------ */
 
+function normalizeHost(raw: string | null): string {
+  if (!raw) return "";
+  // Proxy chains can append comma-separated hosts; use the first value only.
+  const first = raw.split(",")[0]?.trim().toLowerCase() ?? "";
+  // Reject whitespace or control characters in Host header.
+  if (!first || /[\s\u0000-\u001F\u007F]/.test(first)) return "";
+  return first;
+}
+
+function isLocalHost(host: string): boolean {
+  return (
+    host === "localhost" ||
+    host.startsWith("localhost:") ||
+    host === "127.0.0.1" ||
+    host.startsWith("127.0.0.1:") ||
+    host === "[::1]" ||
+    host.startsWith("[::1]:")
+  );
+}
+
 /**
- * Rejects browser requests that were started by another website.
+ * Rejects browser requests initiated by another site or sandboxed iframe.
  *
- * Checks modern Sec-Fetch-Site header (rejects "cross-site") as well as
- * comparing Origin with actual Host header.
+ * Checks Sec-Fetch-Site (must be "same-origin" when supplied by a browser),
+ * rejects Origin: null, validates protocol (HTTPS in production), and matches
+ * Origin/Referer host strictly against the request host.
  */
 export function isSameOrigin(request: Request): boolean {
-  // Sec-Fetch-Site is set by modern browsers and cannot be forged by script
-  const secFetchSite = request.headers.get("sec-fetch-site");
-  if (secFetchSite === "cross-site") {
+  const secFetchSite = request.headers.get("sec-fetch-site")?.toLowerCase().trim();
+  if (secFetchSite && secFetchSite !== "same-origin") {
     return false;
   }
 
-  const host = (
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? ""
-  ).toLowerCase().trim();
-
+  const host = normalizeHost(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+  );
   if (!host) return false;
+
+  const isProd = process.env.NODE_ENV === "production";
+  const allowHttp = !isProd || isLocalHost(host);
+
+  const checkUrl = (rawUrl: string): boolean => {
+    if (rawUrl.trim().toLowerCase() === "null") return false;
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== "https:" && !(allowHttp && parsed.protocol === "http:")) {
+        return false;
+      }
+      return parsed.host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  };
 
   const origin = request.headers.get("origin");
   if (origin) {
-    try {
-      return new URL(origin).host.toLowerCase() === host;
-    } catch {
-      return false;
-    }
+    return checkUrl(origin);
   }
 
-  // Fallback to Referer header if Origin is omitted
   const referer = request.headers.get("referer");
   if (referer) {
-    try {
-      return new URL(referer).host.toLowerCase() === host;
-    } catch {
-      return false;
-    }
+    return checkUrl(referer);
   }
 
-  // In production, state-modifying requests without Origin/Referer/Sec-Fetch-Site are blocked
-  if (process.env.NODE_ENV === "production" && request.method === "POST") {
+  // In production, state-changing requests without Origin or Referer are blocked.
+  if (isProd && request.method !== "GET" && request.method !== "HEAD") {
     return false;
   }
 
   return true;
 }
 
+/**
+ * Ensures the request declares `application/json`, blocking classic cross-site
+ * HTML `<form>` submissions (`application/x-www-form-urlencoded`, `text/plain`,
+ * `multipart/form-data`).
+ */
+export function isJsonContentType(request: Request): boolean {
+  const ct = request.headers.get("content-type")?.toLowerCase().trim() ?? "";
+  return ct === "application/json" || ct.startsWith("application/json;");
+}
+
 /* ------------------------------------------------------------------ */
-/* Rate limit (item 4)                                                 */
+/* Constant-time Bearer authentication                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Compares a `Bearer <token>` Authorization header against an expected secret
+ * in constant time using SHA-256 digests so neither token length nor character
+ * prefixes can be recovered via timing analysis.
+ *
+ * Requires the configured secret to be at least 32 characters.
+ */
+export function timingSafeBearerCheck(
+  authHeader: string | null,
+  expectedSecret: string | undefined,
+): boolean {
+  if (!expectedSecret || expectedSecret.length < 32) return false;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return false;
+
+  const provided = authHeader.slice(7);
+  if (provided.length === 0 || provided.length > 512) return false;
+
+  const a = createHash("sha256").update(provided, "utf8").digest();
+  const b = createHash("sha256").update(expectedSecret, "utf8").digest();
+  return timingSafeEqual(a, b);
+}
+
+/* ------------------------------------------------------------------ */
+/* Anti-spoofing client IP & sliding-window rate limiter               */
 /* ------------------------------------------------------------------ */
 
 const hits = new Map<string, number[]>();
+const IP_PATTERN = /^[0-9a-fA-F:.]{3,45}$/;
 
+function sanitizeIp(raw: string | null): string | null {
+  if (!raw) return null;
+  const candidate = raw.trim();
+  return IP_PATTERN.test(candidate) ? candidate : null;
+}
+
+/**
+ * Extracts the client IP without trusting easily spoofed headers.
+ *
+ * On Vercel, `x-vercel-forwarded-for` and `x-real-ip` are overwritten by the
+ * Vercel edge network (whereas `x-vercel-ip` and `cf-connecting-ip` are NOT
+ * stripped and could be forged by an attacker to bypass rate limiting).
+ */
 export function clientIp(request: Request): string {
-  // Check trusted proxy headers in order
-  const vercelIp = request.headers.get("x-vercel-ip");
-  if (vercelIp) return vercelIp.trim();
+  if (process.env.VERCEL === "1") {
+    const vercelForwarded = request.headers.get("x-vercel-forwarded-for");
+    if (vercelForwarded) {
+      const first = sanitizeIp(vercelForwarded.split(",")[0] ?? null);
+      if (first) return first;
+    }
+    const realIp = sanitizeIp(request.headers.get("x-real-ip"));
+    if (realIp) return realIp;
+  }
 
-  const cfIp = request.headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
-
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
+  const realIp = sanitizeIp(request.headers.get("x-real-ip"));
+  if (realIp) return realIp;
 
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0].trim();
+    const parts = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
+    // Use the first valid IP from the proxy chain.
+    const first = sanitizeIp(parts[0] ?? null);
     if (first) return first;
   }
 
   return "unknown";
-}
-
-/** Sanitize user string inputs against control characters, script/tag injections, and null bytes. */
-export function sanitizeString(value: unknown, maxLen = 250): string | null {
-  if (typeof value !== "string") return null;
-  // Strip control chars, null bytes, and HTML tag brackets
-  const cleaned = value
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g, "")
-    .replace(/[<>]/g, "")
-    .trim()
-    .slice(0, maxLen);
-  return cleaned.length > 0 ? cleaned : null;
 }
 
 export function rateLimit(
@@ -118,19 +198,125 @@ export function rateLimit(
   recent.push(now);
   hits.set(key, recent);
 
-  // Keep the map from growing without bound on a long-lived instance.
+  // Keep the map bounded on long-lived instances.
   if (hits.size > 5_000) {
     for (const [k, times] of hits) {
       if (times.length === 0 || now - times[times.length - 1] > windowMs) {
         hits.delete(k);
       }
     }
+    // Hard eviction fallback if map is still large under an active flood.
+    if (hits.size > 10_000) {
+      const oldestKey = hits.keys().next().value;
+      if (oldestKey) hits.delete(oldestKey);
+    }
   }
   return { ok: true };
 }
 
 /* ------------------------------------------------------------------ */
-/* Body size cap (item 6)                                              */
+/* Input sanitization & output escaping                                */
+/* ------------------------------------------------------------------ */
+
+/** Removes CR/LF/NULL to prevent email & HTTP header injection. */
+export function stripCrlf(value: string): string {
+  return value.replace(/[\r\n\u0000]/g, " ").trim();
+}
+
+/** Escapes HTML special characters for safe interpolation inside HTML emails/markup. */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Strips dangerous active HTML constructs (scripts, frames, inline event
+ * handlers, javascript:/vbscript:/data:text/html URIs) from admin HTML content.
+ */
+export function sanitizeHtmlFragment(html: string): string {
+  return html
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/<\s*(script|iframe|object|embed|applet|form|base|meta|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|iframe|object|embed|applet|form|base|meta|link)\b[^>]*\/?>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data\s*:\s*text\/html):[\s\S]*?\2/gi, '$1=$2#$2');
+}
+
+/** Sanitize user string inputs against control characters, tag brackets, and null bytes. */
+export function sanitizeString(value: unknown, maxLen = 250): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g, "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, maxLen);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * Safely normalizes an untrusted JSON context object: strips prototype-pollution
+ * keys, bounds depth and key count, sanitizes strings, and caps total JSON length.
+ */
+export function sanitizeContextObject(
+  value: unknown,
+  maxJsonLength = 800,
+): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const walk = (node: unknown, depth: number): unknown => {
+    if (depth > 3) return undefined;
+    if (node === null) return null;
+    if (typeof node === "boolean") return node;
+    if (typeof node === "number") return Number.isFinite(node) ? node : undefined;
+    if (typeof node === "string") return sanitizeString(node, 160) ?? "";
+    if (Array.isArray(node)) {
+      return node.slice(0, 20).map((item) => walk(item, depth + 1));
+    }
+    if (typeof node === "object") {
+      const out: Record<string, unknown> = Object.create(null);
+      let count = 0;
+      for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+        if (FORBIDDEN_KEYS.has(k)) continue;
+        if (count >= 25) break;
+        const safeKey = sanitizeString(k, 40);
+        if (!safeKey || FORBIDDEN_KEYS.has(safeKey)) continue;
+        const cleanedVal = walk(v, depth + 1);
+        if (cleanedVal !== undefined) {
+          out[safeKey] = cleanedVal;
+          count++;
+        }
+      }
+      return out;
+    }
+    return undefined;
+  };
+
+  try {
+    const cleaned = walk(value, 0);
+    if (!cleaned || typeof cleaned !== "object") return null;
+    const serialized = JSON.stringify(cleaned);
+    return serialized.length > 2 ? serialized.slice(0, maxJsonLength) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Validates Stripe Checkout Session IDs (`cs_test_...` or `cs_live_...`). */
+export function isValidStripeSessionId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(value)
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Stream-capped body readers                                          */
 /* ------------------------------------------------------------------ */
 
 export class RequestBodyError extends Error {
@@ -143,26 +329,21 @@ export class RequestBodyError extends Error {
 }
 
 /**
- * Reads a JSON object body, refusing anything larger than `maxBytes`.
- *
- * The body is read as a stream and abandoned the moment it passes the cap.
- * Checking Content-Length alone is not enough — it can be omitted or false —
- * and `request.json()` would buffer the whole payload first. Before this,
- * a 1.5 MB junk body was read in full before being rejected.
- *
- * An empty body resolves to `{}`.
+ * Reads a raw UTF-8 request body while strictly enforcing `maxBytes` during
+ * streaming. Used for HMAC-verified webhooks (e.g. Stripe) so an attacker
+ * cannot exhaust memory with a multi-megabyte POST before signature checking.
  */
-export async function readJsonBody(
+export async function readRawBody(
   request: Request,
   maxBytes: number,
-): Promise<Record<string, unknown>> {
+): Promise<string> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > maxBytes) {
     throw new RequestBodyError(413, "Request too large.");
   }
 
   const reader = request.body?.getReader();
-  if (!reader) return {};
+  if (!reader) return "";
 
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -177,7 +358,18 @@ export async function readJsonBody(
     chunks.push(value);
   }
 
-  const text = Buffer.concat(chunks).toString("utf8").trim();
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/**
+ * Reads a JSON object body, refusing anything larger than `maxBytes`.
+ * An empty body resolves to `{}`.
+ */
+export async function readJsonBody(
+  request: Request,
+  maxBytes: number,
+): Promise<Record<string, unknown>> {
+  const text = (await readRawBody(request, maxBytes)).trim();
   if (text === "") return {};
 
   let parsed: unknown;

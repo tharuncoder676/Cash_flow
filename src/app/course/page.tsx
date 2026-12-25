@@ -9,6 +9,7 @@ import {
 } from "@/components/primitives";
 import CurriculumExplorer from "@/components/CurriculumExplorer";
 import ElectricBorder from "@/components/ElectricBorder";
+import IntroVideo from "@/components/IntroVideo";
 import Mark from "@/components/Mark";
 import StickyEnrol from "@/components/StickyEnrol";
 import ContactBand from "@/components/ContactBand";
@@ -17,7 +18,6 @@ import { countEnrolments } from "@/lib/enrolments";
 import {
   cohortStartLabel,
   enrolCta,
-  formatAED,
   formatUSD,
   resolveSeats,
   type EnrolCta,
@@ -108,37 +108,44 @@ export default async function CoursePage() {
       </section>
 
       {/* ============================================================ */}
-      {/* The cost of poor cash visibility                              */}
+      {/* The cost of poor cash visibility + Carl's intro video         */}
       {/* ============================================================ */}
-      <Section tone="paper">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+      <Section tone="paper" id="watch" width="wide">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-14">
           <div data-reveal="up">
             <SectionHeading
               eyebrow="Where most owners are"
               title="You find out in arrears."
             />
+            <div className="mt-6 space-y-4 text-[16.5px] leading-relaxed text-ink-400">
+              <p>
+                The management accounts arrive three weeks after month end. By
+                the time they show a problem, the problem is a month old and you
+                have already committed to the next one.
+              </p>
+              <p>
+                So the decisions get made on instinct. You delay a supplier
+                because it feels safer. You chase an invoice because it is the
+                one you happened to remember. You turn down work you could have
+                funded, or take on work you could not.
+              </p>
+              <p className="text-ink-800">
+                None of that is a knowledge problem. It is a visibility problem,
+                and thirteen weeks of visibility changes every one of those
+                decisions.
+              </p>
+            </div>
           </div>
+
           <div
             data-reveal="up"
-            style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
-            className="space-y-5 text-[17px] leading-relaxed text-ink-400"
+            style={{ "--reveal-delay": "90ms" } as React.CSSProperties}
           >
-            <p>
-              The management accounts arrive three weeks after month end. By
-              the time they show a problem, the problem is a month old and you
-              have already committed to the next one.
-            </p>
-            <p>
-              So the decisions get made on instinct. You delay a supplier
-              because it feels safer. You chase an invoice because it is the
-              one you happened to remember. You turn down work you could have
-              funded, or take on work you could not.
-            </p>
-            <p className="text-ink-800">
-              None of that is a knowledge problem. It is a visibility problem,
-              and thirteen weeks of visibility changes every one of those
-              decisions.
-            </p>
+            <IntroVideo
+              tone="light"
+              compact
+              endCta={{ href: cta.href, label: cta.label }}
+            />
           </div>
         </div>
       </Section>

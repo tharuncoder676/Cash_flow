@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
-import { contact, whatsappUrl } from "@/content/course";
+import { whatsappUrl } from "@/content/course";
 
 type Gateway = {
   id: string;

@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { getDb, dbError } from "./db";
@@ -63,7 +64,7 @@ function fromRow(row: Row): Lead {
 }
 
 function newId(): string {
-  return `lead_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  return `lead_${Date.now().toString(36)}_${randomBytes(6).toString("hex")}`;
 }
 
 /**
@@ -140,12 +141,29 @@ export async function listLeads(source?: LeadSource): Promise<Lead[]> {
   return (data as Row[] | null)?.map(fromRow) ?? [];
 }
 
-/** Minimal shape check. Real validation happens at the CRM boundary too. */
+/**
+ * RFC 5321-aligned email shape check. Rejects control chars, consecutive dots,
+ * overly long local parts (> 64 chars), and malformed domain labels.
+ */
 export function isValidEmail(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (trimmed.length < 5 || trimmed.length > 254) return false;
+  if (/[\u0000-\u001F\u007F\s<>]/.test(trimmed)) return false;
+
+  const atIndex = trimmed.lastIndexOf("@");
+  if (atIndex <= 0 || atIndex !== trimmed.indexOf("@")) return false;
+
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  if (local.length > 64 || domain.length < 3 || domain.length > 253) return false;
+  if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+  if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+
   return (
-    typeof value === "string" &&
-    value.length <= 254 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
+    /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local) &&
+    /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(domain) &&
+    domain.split(".").pop()!.length >= 2
   );
 }
 

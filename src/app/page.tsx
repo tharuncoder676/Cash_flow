@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ForecastModel from "@/components/ForecastModel";
 import CashFlowStory from "@/components/CashFlowStory";
+import IntroVideo from "@/components/IntroVideo";
 import Portrait from "@/components/Portrait";
 import Mark from "@/components/Mark";
 import ProximityText from "@/components/ProximityText";
@@ -24,6 +25,7 @@ import {
   faqs,
   reframe,
   curriculumPdf,
+  introVideo,
 } from "@/content/course";
 
 export const metadata: Metadata = {
@@ -37,6 +39,7 @@ export default function HomePage() {
     <>
       <LedgerRail
         sections={[
+          { id: "watch", label: "Watch Carl" },
           { id: "why", label: "The problem" },
           { id: "reframe", label: "The reframe" },
           { id: "outcomes", label: "Outcomes" },
@@ -114,6 +117,27 @@ export default function HomePage() {
                 </ButtonLink>
               </div>
 
+              <div
+                className="mt-4"
+                data-reveal="up"
+                style={{ "--reveal-delay": "410ms" } as React.CSSProperties}
+              >
+                <a
+                  href="#watch"
+                  className="link-sweep inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gold-700 transition-colors hover:text-ink-900"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gold-600/60 text-gold-700"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-2.5 w-2.5">
+                      <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                    </svg>
+                  </span>
+                  Watch Carl’s {introVideo.duration} introduction
+                </a>
+              </div>
+
               <dl
                 className="mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-ink-700/12 pt-5"
                 data-reveal="up"
@@ -154,6 +178,65 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* ============================================================ */}
+      {/* Programme introduction video                                  */}
+      {/* ============================================================ */}
+      <Section tone="ink" id="watch" width="wide">
+        <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14">
+          <div data-reveal="up">
+            <Eyebrow tone="cream" className="mb-5">
+              {introVideo.eyebrow}
+            </Eyebrow>
+            <h2 className="font-display text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-balance text-paper-100 sm:text-[2.45rem] lg:text-[2.85rem]">
+              Profit and cash are different —{" "}
+              <span className="italic text-gold-400">hear Carl explain why.</span>
+            </h2>
+            <p className="mt-4 text-[16px] leading-[1.62] text-pretty text-paper-300/80 sm:text-[17px]">
+              {introVideo.lede}
+            </p>
+
+            <ul className="mt-7 divide-y divide-paper-100/12 border-y border-paper-100/12">
+              {[
+                "Why healthy P&L numbers can still leave cash tight",
+                "How four weeks lead to a working 13-week forecast",
+                "Practical financial clarity — without becoming an accountant",
+              ].map((point, idx) => (
+                <li key={point} className="flex items-baseline gap-3.5 py-3.5">
+                  <span className="font-mono text-[10.5px] tracking-[0.16em] text-gold-400">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-[15px] leading-relaxed text-paper-100/90">
+                    {point}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <ButtonLink href="/course#enrol" variant="gold" size="sm">
+                Join the Founding Cohort Waitlist
+              </ButtonLink>
+              <ButtonLink href="#programme" variant="onDark" size="sm">
+                See the four weeks
+              </ButtonLink>
+            </div>
+          </div>
+
+          <div
+            data-reveal="up"
+            style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
+          >
+            <IntroVideo
+              tone="dark"
+              endCta={{
+                href: "#programme",
+                label: "Explore the four weeks",
+              }}
+            />
+          </div>
+        </div>
+      </Section>
 
       {/* ============================================================ */}
       {/* The problem                                                   */}

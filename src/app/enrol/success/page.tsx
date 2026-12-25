@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Container, Eyebrow, ButtonLink } from "@/components/primitives";
-import InteractiveReceipt, { type ReceiptData } from "@/components/InteractiveReceipt";
+import InteractiveReceipt, {
+  type ReceiptData,
+} from "@/components/InteractiveReceipt";
 import { getStripe, paymentsConfigured } from "@/lib/stripe";
 import { findEnrolmentBySession } from "@/lib/enrolments";
 import { cohortStartLabel, formatUSD } from "@/lib/pricing";
+import { isValidStripeSessionId } from "@/lib/security";
 import { cohort, contact, pricing, site, whatsappUrl } from "@/content/course";
 
 export const metadata: Metadata = {
@@ -13,14 +16,19 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type Status = "paid" | "processing" | "unpaid" | "unknown";
+type Status = "paid" | "processing" | "unpaid" | "revoked" | "unknown";
+
+const EXPECTED_PRODUCT = "cash-flow-mastery-founding";
 
 export default async function SuccessPage({
   searchParams,
 }: {
   searchParams: Promise<{ session_id?: string }>;
 }) {
-  const { session_id: sessionId } = await searchParams;
+  const { session_id: rawSessionId } = await searchParams;
+  const sessionId = isValidStripeSessionId(rawSessionId)
+    ? rawSessionId
+    : undefined;
 
   let status: Status = "unknown";
   let email: string | null = null;
@@ -28,38 +36,39 @@ export default async function SuccessPage({
   let amountLabel: string | null = null;
   let seatNumber: string | number | undefined = undefined;
   let tierLabel: string = pricing.foundingFive.label;
+  let createdTimestampMs: number | null = null;
 
-  // Demo or test preview support
-  const isDemo = sessionId === "demo" || sessionId === "test";
-
-  if (isDemo) {
-    status = "paid";
-    email = "executive@client-company.com";
-    customerName = "Managing Director";
-    amountLabel = "USD 550";
-    seatNumber = 1;
-  } else if (sessionId && paymentsConfigured()) {
+  if (sessionId && paymentsConfigured()) {
     try {
       const session = await getStripe().checkout.sessions.retrieve(sessionId);
-      email = session.customer_details?.email ?? session.customer_email ?? null;
-      customerName = session.customer_details?.name ?? null;
 
-      if (session.payment_status === "paid") {
-        status = "paid";
-        if (session.amount_total != null) {
-          amountLabel = formatUSD(session.amount_total / 100);
-          tierLabel =
-            session.amount_total / 100 === 550
-              ? pricing.foundingFive.label
-              : pricing.foundingCohort.label;
+      // Verify this Stripe session belongs to Cash Flow Mastery.
+      if (session.metadata?.product === EXPECTED_PRODUCT) {
+        email =
+          session.customer_details?.email ?? session.customer_email ?? null;
+        customerName = session.customer_details?.name ?? null;
+        if (typeof session.created === "number") {
+          createdTimestampMs = session.created * 1000;
         }
-        if (session.metadata?.seatNumber) {
-          seatNumber = session.metadata.seatNumber;
+
+        if (session.payment_status === "paid") {
+          status = "paid";
+          if (session.amount_total != null) {
+            amountLabel = formatUSD(session.amount_total / 100);
+            tierLabel =
+              session.metadata?.tier === "founding_five" ||
+              session.amount_total / 100 === pricing.foundingFive.amount
+                ? pricing.foundingFive.label
+                : pricing.foundingCohort.label;
+          }
+          if (session.metadata?.seatNumber) {
+            seatNumber = session.metadata.seatNumber;
+          }
+        } else if (session.status === "open") {
+          status = "unpaid";
+        } else {
+          status = "processing";
         }
-      } else if (session.status === "open") {
-        status = "unpaid";
-      } else {
-        status = "processing";
       }
     } catch {
       status = "unknown";
@@ -68,12 +77,42 @@ export default async function SuccessPage({
 
   const enrolment = sessionId ? await findEnrolmentBySession(sessionId) : null;
   if (enrolment) {
+    if (enrolment.revokedAt) {
+      status = "revoked";
+    } else if (status === "unknown") {
+      // Allows viewing an already-recorded receipt if Stripe lookup had a transient hiccup.
+      status = "paid";
+    }
     if (enrolment.name) customerName = enrolment.name;
     if (enrolment.email) email = enrolment.email;
-    if (enrolment.amountMinor) amountLabel = formatUSD(enrolment.amountMinor / 100);
+    if (enrolment.amountMinor) {
+      amountLabel = formatUSD(enrolment.amountMinor / 100);
+    }
+    if (enrolment.createdAt) {
+      const parsed = Date.parse(enrolment.createdAt);
+      if (Number.isFinite(parsed)) createdTimestampMs = parsed;
+    }
   }
 
-  if (status === "unknown" || status === "unpaid") {
+  if (status === "revoked") {
+    return (
+      <Shell eyebrow="Enrolment refunded" title="This place has been refunded">
+        <p className="mt-6 text-[17px] leading-relaxed text-ink-400">
+          This payment has been refunded in full and the cohort place is no
+          longer active. If you believe this is a mistake, reply to Carl
+          directly and we will review it the same day.
+        </p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href="/course">View the programme</ButtonLink>
+          <ButtonLink href={`mailto:${site.contactEmail}`} variant="ghost">
+            Email support
+          </ButtonLink>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (status === "unknown" || status === "unpaid" || !sessionId) {
     return (
       <Shell
         eyebrow="Payment not completed"
@@ -98,21 +137,25 @@ export default async function SuccessPage({
     );
   }
 
+  const displayDate = createdTimestampMs
+    ? new Date(createdTimestampMs).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Confirmed";
+
   const receiptData: ReceiptData = {
-    orderId: enrolment?.id || `CFM-${Date.now().toString(36).toUpperCase()}`,
-    sessionReference: sessionId || "CONFIRMED-PAID",
+    orderId: enrolment?.id ?? `CFM-${sessionId.slice(-10).toUpperCase()}`,
+    sessionReference: sessionId.slice(-8).toUpperCase(),
     email,
     name: customerName,
     tierName: tierLabel,
-    amountFormatted: amountLabel || "USD 550",
-    dateFormatted: new Date().toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }),
+    amountFormatted: amountLabel ?? formatUSD(pricing.foundingFive.amount),
+    dateFormatted: displayDate,
     seatNumber,
     cohortStart: cohortStartLabel(),
-    currency: "USD",
+    currency: pricing.currency,
   };
 
   return (
@@ -137,7 +180,7 @@ export default async function SuccessPage({
       {email && (
         <p className="mt-2 text-[15px] leading-relaxed text-ink-400">
           An official confirmation receipt has also been dispatched to{" "}
-          <span className="text-ink-900 font-medium">{email}</span>.
+          <span className="font-medium text-ink-900">{email}</span>.
         </p>
       )}
 

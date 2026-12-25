@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { pricing } from "@/content/course";
@@ -73,7 +74,7 @@ function fromRow(row: Row): Enrolment {
 }
 
 function newId(): string {
-  return `cfm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  return `cfm_${Date.now().toString(36)}_${randomBytes(6).toString("hex")}`;
 }
 
 /* ------------------------------------------------------------------ */

@@ -180,6 +180,54 @@ export const curriculumPdf = {
   size: "80 KB",
 } as const;
 
+/**
+ * Carl's 80-second programme introduction video.
+ *
+ * Served from /public/videos with fast-start MP4 framing, a dedicated poster
+ * image (so zero video bytes load until play), and English WebVTT captions.
+ */
+export const introVideo = {
+  src: "/videos/cash-flow-mastery-intro.mp4",
+  poster: "/videos/cash-flow-mastery-intro-poster.jpg",
+  captions: "/videos/cash-flow-mastery-intro.vtt",
+  duration: "1:20",
+  durationSeconds: 80,
+  eyebrow: "A word from Carl · 1:20",
+  title: "Profit and cash are different — hear Carl explain why.",
+  lede: "In eighty seconds, Carl outlines what Cash Flow Mastery covers, what you will build over the four weeks, and who the founding cohort is designed for.",
+  chapters: [
+    {
+      time: 0,
+      label: "0:00",
+      title: "Profit vs. cash",
+      summary: "Why healthy numbers still leave cash tight.",
+    },
+    {
+      time: 24,
+      label: "0:24",
+      title: "The four weeks",
+      summary: "Working capital and a 13-week forecast.",
+    },
+    {
+      time: 52,
+      label: "0:52",
+      title: "Control & confidence",
+      summary: "Spot pressure earlier and decide calmly.",
+    },
+    {
+      time: 62,
+      label: "1:02",
+      title: "Founding cohort",
+      summary: "See if the programme fits your business.",
+    },
+  ],
+  transcript: [
+    "Hello, I’m Carl Lewis, founder of Independent Advisors and creator of Cash Flow Mastery. If you run a business, you’ve probably had a moment when the numbers say everything’s going well, but you’re still wondering where the cash has gone. Well, you’re not alone. Profit and cash are different, and understanding that difference can make a real difference to how you run your business.",
+    "I created Cash Flow Mastery to make that knowledge practical and easier to use without expecting you to become an accountant. Over four weeks, we’ll work through the key ideas behind cash flow, working capital, and forecasting. You’ll build a practical 13-week cash flow forecast, as well as a short action plan for your business. Along the way, you’ll learn how to spot pressure earlier, ask better questions, and understand what your numbers are telling you.",
+    "The aim is simple: to help you feel more in control of your cash and more confident about the decisions you make in your business. I believe that finance is the language of your business, and every business owner should have the chance to understand it. So have a look through the programme, and if it feels right for you, register your interest in the Cash Flow Mastery Founding Cohort. I look forward to working with you.",
+  ],
+} as const;
+
 /* ------------------------------------------------------------------ */
 /* Curriculum — brief §4                                               */
 /* ------------------------------------------------------------------ */

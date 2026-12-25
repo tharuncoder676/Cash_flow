@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Container, Eyebrow } from "@/components/primitives";
+import { Container } from "@/components/primitives";
 import { getLegalDoc, legalDocs } from "@/content/legal";
 import { site } from "@/content/course";
 
