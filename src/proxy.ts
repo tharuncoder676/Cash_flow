@@ -89,7 +89,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // 3. Enforce strict POST-only method allowlist on API routes
+  // 3. Enforce strict HTTP method allowlists on API routes
   if (POST_ONLY_API_PATHS.has(pathname) && request.method !== "POST") {
     return NextResponse.json(
       { error: "Method not allowed." },
@@ -97,6 +97,25 @@ export function proxy(request: NextRequest) {
         status: 405,
         headers: {
           Allow: "POST",
+          "Cache-Control": "no-store, no-cache, must-revalidate, private",
+          "X-Content-Type-Options": "nosniff",
+          "X-Robots-Tag": "noindex, nofollow, noarchive",
+        },
+      },
+    );
+  }
+
+  if (
+    pathname === "/api/health" &&
+    request.method !== "GET" &&
+    request.method !== "HEAD"
+  ) {
+    return NextResponse.json(
+      { error: "Method not allowed." },
+      {
+        status: 405,
+        headers: {
+          Allow: "GET, HEAD",
           "Cache-Control": "no-store, no-cache, must-revalidate, private",
           "X-Content-Type-Options": "nosniff",
           "X-Robots-Tag": "noindex, nofollow, noarchive",

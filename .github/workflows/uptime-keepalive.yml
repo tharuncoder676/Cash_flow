@@ -1,0 +1,42 @@
+name: Uptime & Supabase Keep-Alive Bot
+
+on:
+  schedule:
+    # Ping every 6 hours so Supabase Free-tier never auto-pauses from inactivity
+    # and so any outage is detected promptly.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    name: Ping /api/health and keep Supabase warm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Health & database keep-alive check
+        env:
+          HEALTH_URL: ${{ vars.SITE_URL != '' && format('{0}/api/health', vars.SITE_URL) || 'https://cash-flow-six-puce.vercel.app/api/health' }}
+        run: |
+          set -euo pipefail
+          echo "Checking $HEALTH_URL ..."
+
+          for attempt in 1 2 3; do
+            HTTP_CODE=$(curl -sS -w "%{http_code}" -o /tmp/health.json --max-time 20 "$HEALTH_URL" || echo "000")
+            BODY=$(cat /tmp/health.json 2>/dev/null || echo "{}")
+            echo "Attempt $attempt: HTTP $HTTP_CODE — $BODY"
+
+            if [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"database":"connected"'; then
+              echo "Site and Supabase database are healthy and active."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+
+          echo "::error::Health check failed or Supabase database is unreachable (last HTTP $HTTP_CODE: $BODY)"
+          exit 1

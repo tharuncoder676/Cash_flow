@@ -120,7 +120,15 @@ check("supabase/schema.sql enables RLS and revokes access from public, anon, aut
   assert.match(src, /enrolments_payment_intent_uniq/);
 });
 
-// 11. All target="_blank" anchors/links include rel="noopener noreferrer"
+// 11. Health & keep-alive endpoint is read-only, rate-limited, no-store, and leaks no secrets
+check("/api/health is rate-limited, no-store, and read-only", () => {
+  const src = read("src/app/api/health/route.ts");
+  assert.match(src, /rateLimit/);
+  assert.match(src, /NO_STORE_HEADERS/);
+  assert.equal(/export async function POST/.test(src), false);
+});
+
+// 12. All target="_blank" anchors/links include rel="noopener noreferrer"
 check("Every target=\"_blank\" link in src/ sets rel=\"noopener noreferrer\"", () => {
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((ent) => {

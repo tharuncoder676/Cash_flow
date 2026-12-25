@@ -43,27 +43,17 @@ export default function SiteFooter() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           {/* Brand ---------------------------------------------------- */}
           <div>
-            <div className="brand-lockup flex items-center gap-3">
-              <CashFlowMark className="h-10 w-10" />
-              <span className="flex flex-col gap-1">
-                <span className="flex items-baseline gap-2.5">
-                  <span className="font-display text-xl text-paper-100">
-                    Cash Flow
-                  </span>
-                  <span className="font-display text-xl italic text-gold-500">
-                    Mastery
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="brand-thread block h-px w-3 bg-gold-500"
-                  />
-                  <IndependentAdvisorsLogo
-                    className="h-[17px] w-auto"
-                    tone="dark"
-                  />
-                </span>
+            <div className="brand-lockup flex flex-col items-start gap-2">
+              <CashFlowMark tone="dark" className="h-12 w-auto sm:h-14" />
+              <span className="flex items-center gap-2 pl-0.5">
+                <span
+                  aria-hidden="true"
+                  className="brand-thread block h-px w-3 bg-gold-500"
+                />
+                <IndependentAdvisorsLogo
+                  className="h-[16px] w-auto"
+                  tone="dark"
+                />
               </span>
             </div>
             <p className="mt-5 max-w-sm text-pretty text-[15px] leading-relaxed text-paper-300/65">

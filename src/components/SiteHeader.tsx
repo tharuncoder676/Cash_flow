@@ -53,31 +53,18 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-6 px-6 sm:px-8">
         <Link
           href="/"
-          className="brand-lockup group flex items-center gap-3"
+          className="brand-lockup group flex flex-col items-start gap-0.5 py-1"
           aria-label={`${site.name}, by ${site.parentBrand.name} — home`}
         >
-          <CashFlowMark className="h-9 w-9" />
+          <CashFlowMark className="h-9 w-auto sm:h-10" priority />
 
-          <span className="flex flex-col gap-[3px]">
-            <span className="flex items-baseline gap-2">
-              <span className="font-display text-[19px] leading-none tracking-[-0.01em] text-ink-900">
-                Cash Flow
-              </span>
-              <span className="font-display text-[19px] italic leading-none tracking-[-0.01em] text-gold-700">
-                Mastery
-              </span>
-            </span>
-
-            {/* The parent brand as its own logo rather than as words: a gold
-                thread runs out of the mark and into the Independent Advisors
-                lockup, so the lineage reads at a glance. */}
-            <span className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="brand-thread block h-px w-3 bg-gold-600"
-              />
-              <IndependentAdvisorsLogo className="h-[19px] w-auto" />
-            </span>
+          {/* Subtle parent-brand lineage beneath the official CFM lockup */}
+          <span className="flex items-center gap-1.5 pl-0.5">
+            <span
+              aria-hidden="true"
+              className="brand-thread block h-px w-3 bg-gold-600"
+            />
+            <IndependentAdvisorsLogo className="h-[14px] w-auto" />
           </span>
         </Link>
 

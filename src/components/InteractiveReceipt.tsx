@@ -181,12 +181,9 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
               
               {/* Receipt Header / Original Merchant Logo */}
               <div className="text-center pb-5 border-b-2 border-dashed border-ink-900/20">
-                <div className="flex justify-center mb-2">
-                  <CashFlowMark className="h-9 w-9" />
+                <div className="flex justify-center mb-2.5">
+                  <CashFlowMark className="h-12 w-auto" />
                 </div>
-                <h3 className="font-display text-xl font-bold tracking-tight text-ink-900">
-                  CASH FLOW MASTERY
-                </h3>
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-600 mt-0.5">
                   Independent Advisors FZE
                 </p>
