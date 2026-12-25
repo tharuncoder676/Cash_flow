@@ -41,6 +41,13 @@ create table if not exists public.enrolments (
   revoked_at               timestamptz
 );
 
+-- "create table if not exists" leaves an existing table untouched, so a database
+-- made before the two founding tiers existed would still reject them, and the
+-- buyer would be charged without a place being recorded. Restate the rule.
+alter table public.enrolments drop constraint if exists enrolments_tier_check;
+alter table public.enrolments add constraint enrolments_tier_check
+  check (tier in ('founding', 'founding_five', 'founding_cohort', 'standard'));
+
 -- countEnrolments() runs on nearly every page render: it counts rows where
 -- revoked_at is null. A partial index keeps that a cheap lookup.
 create index if not exists enrolments_active_idx
