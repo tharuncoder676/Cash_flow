@@ -1,24 +1,41 @@
 import { cohort, weeks } from "@/content/course";
+import BookTurner from "./BookTurner";
 
 const taught = weeks.filter((w) => w.slug.startsWith("week-"));
 
+const pages = taught.map((week, i) => ({
+  label: week.label,
+  title: week.title,
+  date: new Date(cohort.liveSession.startsAt[i]).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }),
+  time: "7:00 PM GST, live with Carl",
+}));
+
 /**
- * The four weeks as four sheets that stack as you scroll.
+ * The four weeks, beside a ledger that turns to the week being read.
  *
- * Plain sticky positioning does the stacking; a scroll-linked animation tips
+ * On a phone the ledger sits on top and the weeks stack like sheets. Plain sticky positioning does the stacking; a scroll-linked animation tips
  * each sheet back as the next one lands on it. Browsers without scroll-linked
  * animation still get the stack, and short screens get an ordinary list.
  */
 export default function WeekDeck() {
   return (
-    <ol className="deck mt-9">
+    <div className="week-book mt-7 lg:mt-9">
+      <div className="week-book-stage">
+        <BookTurner pages={pages} className="h-[16rem] sm:h-[24rem] lg:h-[31rem]" />
+      </div>
+      <ol className="deck">
       {taught.map((week, i) => {
         const date = new Date(cohort.liveSession.startsAt[i]);
         const part = (o: Intl.DateTimeFormatOptions) =>
           date.toLocaleDateString("en-GB", { ...o, timeZone: "UTC" });
         return (
           <li key={week.slug} className="deck-slot" style={{ "--i": i } as React.CSSProperties}>
-            <article className="deck-sheet grid gap-5 rounded-xs border border-ink-700/15 bg-paper-50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:p-10">
+            <article className="deck-sheet grid gap-5 rounded-xs border border-ink-700/15 bg-paper-50 p-6 sm:p-8 lg:p-9">
               <div>
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-gold-700">
                   {week.label}
@@ -45,7 +62,7 @@ export default function WeekDeck() {
                   </span>
                 </p>
               </div>
-              <ul className="hidden self-center sm:block" data-stagger>
+              <ul className="hidden sm:block" data-stagger>
                 {week.lessons.map((lesson) => (
                   <li
                     key={lesson.title}
@@ -60,7 +77,8 @@ export default function WeekDeck() {
           </li>
         );
       })}
-    </ol>
+      </ol>
+    </div>
   );
 }
 

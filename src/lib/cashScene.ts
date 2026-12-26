@@ -1,5 +1,19 @@
 import * as THREE from "three";
 import { DEFAULTS, WEEKS, runForecast } from "@/lib/forecast";
+import {
+  COIN_H,
+  RADIUS,
+  STEP,
+  clamp,
+  coinFace,
+  coinGeometry,
+  glowTexture,
+  inOut,
+  invoiceFace,
+  outCubic,
+  starTexture,
+  studio,
+} from "@/lib/threeKit";
 
 /**
  * The opening scene: a thirteen-week cash forecast you could pick up.
@@ -16,9 +30,6 @@ import { DEFAULTS, WEEKS, runForecast } from "@/lib/forecast";
 /** What one coin stands for. */
 export const COIN_VALUE = 4_000;
 
-const COIN_H = 0.124;
-const STEP = 0.131;
-const RADIUS = 0.48;
 const GAP = 1.2;
 const TURN = -0.56;
 const MAX_GOLD = 22;
@@ -58,11 +69,6 @@ export type CashScene = {
   dispose: () => void;
 };
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(Math.max(v, a), b);
-const outCubic = (t: number) => 1 - (1 - t) ** 3;
-const inOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-
 /** Whole coins, but never none: a week in credit shows one, so does a debt. */
 const coinsFor = (value: number) => {
   const n = Math.max(1, Math.round(Math.abs(value) / COIN_VALUE));
@@ -72,163 +78,6 @@ const coinsFor = (value: number) => {
 };
 
 const weekX = (index: number) => (index - (WEEKS - 1) / 2) * GAP;
-
-function coinGeometry(segments: number, milling = 0.009) {
-  const h = COIN_H / 2;
-  const profile = [
-    [0, -h + 0.014],
-    [RADIUS * 0.8, -h + 0.014],
-    [RADIUS * 0.84, -h],
-    [RADIUS * 0.965, -h],
-    [RADIUS, -h + 0.014],
-    [RADIUS, h - 0.014],
-    [RADIUS * 0.965, h],
-    [RADIUS * 0.84, h],
-    [RADIUS * 0.8, h - 0.014],
-    [0, h - 0.014],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const geo = new THREE.LatheGeometry(profile, segments);
-  // A milled edge: every other vertex on the rim sits slightly further in.
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const ring = Math.floor(i / profile.length);
-    const p = i % profile.length;
-    if ((p === 4 || p === 5) && ring % 2 === 1) {
-      pos.setX(i, pos.getX(i) * (1 - milling));
-      pos.setZ(i, pos.getZ(i) * (1 - milling));
-    }
-  }
-  geo.computeVertexNormals();
-  // The first and last ring meet; share their normals or the join shows.
-  const nor = geo.attributes.normal;
-  const n = new THREE.Vector3();
-  const far = segments * profile.length;
-  for (let p = 0; p < profile.length; p++) {
-    n.fromBufferAttribute(nor, p)
-      .add(new THREE.Vector3().fromBufferAttribute(nor, far + p))
-      .normalize();
-    nor.setXYZ(p, n.x, n.y, n.z);
-    nor.setXYZ(far + p, n.x, n.y, n.z);
-  }
-  return geo;
-}
-
-/** The face of the first coin: rising bars and an arrow, as on the logo. */
-function coinFace() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 512;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, 512, 512);
-  g.filter = "blur(2px)";
-  g.fillStyle = g.strokeStyle = "#fff";
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2;
-    g.beginPath();
-    g.arc(256 + Math.cos(a) * 236, 256 + Math.sin(a) * 236, 5, 0, 7);
-    g.fill();
-  }
-  [
-    [130, 78],
-    [196, 112],
-    [262, 150],
-    [328, 196],
-  ].forEach(([x, h]) => g.fillRect(x, 368 - h, 46, h));
-  g.lineWidth = 17;
-  g.lineCap = g.lineJoin = "round";
-  g.beginPath();
-  g.moveTo(118, 262);
-  g.quadraticCurveTo(262, 232, 376, 122);
-  g.stroke();
-  g.beginPath();
-  g.moveTo(318, 116);
-  g.lineTo(384, 114);
-  g.lineTo(382, 180);
-  g.stroke();
-  g.fillRect(122, 386, 264, 9);
-  return new THREE.CanvasTexture(c);
-}
-
-function invoiceFace() {
-  const c = document.createElement("canvas");
-  c.width = 192;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#fbf8f1";
-  g.fillRect(0, 0, 192, 256);
-  g.fillStyle = "#0b1e45";
-  g.font = "700 25px Georgia, serif";
-  g.fillText("INVOICE", 20, 44);
-  g.fillStyle = "#a87a2a";
-  g.fillRect(20, 58, 38, 4);
-  g.fillStyle = "#b9b4a6";
-  [88, 110, 132, 154].forEach((y, i) => {
-    g.fillRect(20, y, 84 - (i % 2) * 18, 7);
-    g.fillRect(138, y, 34, 7);
-  });
-  g.fillStyle = "#0b1e45";
-  g.fillRect(20, 184, 152, 2);
-  g.fillRect(20, 206, 52, 11);
-  g.fillStyle = "#a87a2a";
-  g.fillRect(112, 204, 60, 15);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-function glowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = c.getContext("2d")!;
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, "rgba(255,255,255,1)");
-  r.addColorStop(0.35, "rgba(255,255,255,0.38)");
-  r.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-}
-
-/** A small photographic studio for the metal to reflect. */
-function studio(renderer: THREE.WebGLRenderer) {
-  const room = new THREE.Scene();
-  room.background = new THREE.Color("#4a4238");
-  const box = new THREE.BoxGeometry();
-  const light = (
-    color: string,
-    power: number,
-    p: [number, number, number],
-    s: [number, number, number],
-  ) => {
-    const m = new THREE.Mesh(
-      box,
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(color).multiplyScalar(power),
-      }),
-    );
-    m.position.set(...p);
-    m.scale.set(...s);
-    m.lookAt(0, 0, 0);
-    room.add(m);
-  };
-  light("#fff1d6", 4.2, [0, 9, 1], [13, 11, 0.1]);
-  light("#ffedcc", 3.4, [1, 1, 12], [15, 9, 0.1]);
-  light("#fff0d0", 9, [-9, 3, 5], [2.4, 8, 0.1]);
-  light("#fff8ea", 14, [8, 4, 7], [1.1, 9, 0.1]);
-  // Low and behind: this is what the tops of the stacks reflect.
-  light("#f5c877", 0.62, [0, 4, -12], [22, 7, 0.1]);
-  light("#5f83d8", 4, [9, 1, -6], [5, 7, 0.1]);
-  light("#d9b070", 1.6, [0, -7, 4], [12, 5, 0.1]);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(room, 0.025);
-  pmrem.dispose();
-  room.traverse((o) => {
-    if (o instanceof THREE.Mesh) (o.material as THREE.Material).dispose();
-  });
-  box.dispose();
-  return target;
-}
 
 /** Returns null when this device should be shown the still picture instead. */
 export function createCashScene({
@@ -262,6 +111,7 @@ export function createCashScene({
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(0x000000, 0);
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   let ratio = Math.min(window.devicePixelRatio || 1, coarse ? 1.75 : 1.5);
@@ -272,6 +122,10 @@ export function createCashScene({
   const key = new THREE.DirectionalLight("#fff0d2", 1.6);
   key.position.set(4, 8, 7);
   scene.add(key);
+  // A warm light from behind picks the stacks out of the dark.
+  const back = new THREE.DirectionalLight("#ffb95a", 1.5);
+  back.position.set(-7, 5, -8);
+  scene.add(back);
 
   const world = new THREE.Group();
   world.rotation.y = TURN;
@@ -459,6 +313,50 @@ export function createCashScene({
   );
   dust.frustumCulled = false;
   world.add(dust);
+
+  /* ---- Glints: a coin here and there catches the lamp ---------------- */
+
+  const starMap = keep(starTexture());
+  const glints = Array.from({ length: still ? 0 : coarse ? 5 : 9 }, (_, i) => {
+    const s = new THREE.Sprite(
+      keep(
+        new THREE.SpriteMaterial({
+          map: starMap,
+          color: "#fff1cf",
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          blending: THREE.AdditiveBlending,
+          opacity: 0,
+        }),
+      ),
+    );
+    world.add(s);
+    return { s, period: 2.6 + random() * 2.4, offset: i * 0.83, turn: -1, week: 0, up: 0 };
+  });
+  function moveGlints() {
+    for (const g of glints) {
+      const at = Math.max(0, clock - INTRO_SECONDS) / g.period + g.offset;
+      const turn = Math.floor(at);
+      if (turn !== g.turn) {
+        // A new coin each time, somewhere on the front of a stack.
+        g.turn = turn;
+        g.week = Math.floor(random() * WEEKS);
+        g.up = random();
+      }
+      const n = coinsFor(targets[g.week].closing).gold;
+      const k = clamp((at - turn) / 0.28);
+      const shine = n && clock > INTRO_SECONDS ? Math.sin(k * Math.PI) : 0;
+      g.s.material.opacity = shine;
+      g.s.material.rotation = k * 0.7;
+      g.s.scale.setScalar(0.25 + shine * 0.6);
+      g.s.position.set(
+        weekX(g.week) + RADIUS * 0.55,
+        STEP * Math.max(0.5, n * (0.35 + g.up * 0.65)),
+        RADIUS * 0.85,
+      );
+    }
+  }
 
   /* ---- The first coin ------------------------------------------------ */
 
@@ -796,6 +694,9 @@ export function createCashScene({
     alarmLevel += (goal - alarmLevel) * (still ? 1 : 0.05);
     alarm.material.opacity =
       alarmLevel * (0.42 + (still ? 0 : Math.sin(clock * 1.7) * 0.07));
+    // The lamp drifts, so light travels along the row of stacks.
+    if (!still) key.position.x = 4 + Math.sin(clock * 0.45) * 7;
+    moveGlints();
     dust.rotation.y = still ? 0 : Math.sin(clock * 0.06) * 0.25;
     dust.position.y = still ? 0 : Math.sin(clock * 0.21) * 0.3;
     renderer.render(scene, camera);

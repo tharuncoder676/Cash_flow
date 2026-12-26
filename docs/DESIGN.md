@@ -78,6 +78,19 @@ supplier timing produce the same 70-day gap the diagram draws.
 - The scope boundary (training, not CFO advice) appears on the home page, the
   sales page, the About page and the checkout — not buried in the terms.
 
+## 3D scenes below the opening
+
+- `lib/threeKit.ts` holds the shared coin, lights and materials, and one
+  renderer that draws every scene in view. Add scenes to it; never open another
+  WebGL context.
+- `lib/scenes/` has the drawings: `jar`, `outcomes`, `book`, `closing`.
+  `Scene3D.tsx` puts one in a box, loads it only when it is near, and shows its
+  `children` instead when there is no graphics card or data saving is on.
+- With reduced motion each scene is a single still picture.
+- **Forecast section:** `ForecastSection.tsx` shows `CashJar`, which asks what
+  the visitor would change. Set `VERSION` to `"chart"` to bring back the line
+  chart with four sliders. The calculator is also behind "Use my own numbers".
+
 ## Motion
 
 All of it lives in `globals.css`; `Motion.tsx` only marks what has arrived.
@@ -86,8 +99,9 @@ All of it lives in `globals.css`; `Motion.tsx` only marks what has arrived.
 - `data-reveal` / `data-stagger` — blocks and list rows ease in on scroll. The
   attribute is removed afterwards so the element's own hover styles apply.
 - `.card-lux`, `.card-ink` — lift and draw a gold edge on hover.
-- `WeekDeck` (`.deck`) — the four weeks stack like sheets of paper on scroll.
-- `OutcomeArt` (`.art-*`) — one looping drawing per outcome, only while visible.
+- `WeekDeck` (`.deck`) — the four weeks stack like sheets on a phone. On a wide
+  screen they scroll beside a ledger that turns to the week being read.
+- `OutcomeArt` (`.art-*`) — the flat version of the outcome scenes.
 - `PlainEnglish` (`.flip`) — finance words that turn over into plain English.
 - `QuickCheck` and `Coin` — a coin turns gold for every "yes". The same coins
   count the ten diagnostic answers and the fifteen real places on the course page.

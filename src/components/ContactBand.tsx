@@ -1,4 +1,5 @@
 import { Container, Eyebrow } from "./primitives";
+import Scene3D from "./Scene3D";
 import {
   ClockIcon,
   InstagramLogo,
@@ -51,6 +52,7 @@ export default function ContactBand() {
   return (
     <section id="contact" className="band-ink grain relative bg-ink-700 py-10 text-paper-100 sm:py-14 lg:py-20">
       <Container>
+        <div className="closing grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="max-w-2xl" data-reveal="up">
           <Eyebrow tone="cream" className="mb-6">
             Talk to Carl first
@@ -62,6 +64,8 @@ export default function ContactBand() {
             {contact.replyPromise} No sales call, no sequence — a straight
             answer about whether this is right for your business.
           </p>
+        </div>
+        <Scene3D spec={{ name: "closing" }} className="h-56 lg:-my-6 lg:h-80" />
         </div>
 
         {/* Labelled blocks ------------------------------------------- */}

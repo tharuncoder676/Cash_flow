@@ -15,6 +15,7 @@ import StickyEnrol from "@/components/StickyEnrol";
 import Coin from "@/components/Coin";
 import ContactBand from "@/components/ContactBand";
 import OutcomeArt from "@/components/OutcomeArt";
+import Scene3D from "@/components/Scene3D";
 import { Drawn } from "@/components/WeekDeck";
 import Odometer from "@/components/Odometer";
 import SessionTimes from "@/components/SessionTimes";
@@ -174,9 +175,12 @@ export default async function CoursePage() {
                 data-tilt=""
                 className="card-ink h-full rounded-xs border border-paper-100/15 p-7 lg:p-9"
               >
-                <div className="max-w-[320px]">
+                <Scene3D
+                  spec={{ name: "outcome", index: i }}
+                  className="h-52 max-w-[340px]"
+                >
                   <OutcomeArt index={i} />
-                </div>
+                </Scene3D>
                 <h3 className="mt-5 font-display text-2xl leading-snug text-paper-100">
                   {o.title}
                 </h3>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import ForecastModel from "@/components/ForecastModel";
+import ForecastSection from "@/components/ForecastSection";
 import CashHero from "@/components/CashHero";
 import CareerLine from "@/components/CareerLine";
 import OutcomeArt from "@/components/OutcomeArt";
 import PlainEnglish from "@/components/PlainEnglish";
+import Scene3D from "@/components/Scene3D";
 import QuickCheck from "@/components/QuickCheck";
 import SessionTimes from "@/components/SessionTimes";
 import WeekDeck, { Drawn } from "@/components/WeekDeck";
@@ -44,7 +45,7 @@ export default function HomePage() {
     <>
       <LedgerRail
         sections={[
-          { id: "forecast", label: "Your forecast" },
+          { id: "forecast", label: "What would you change?" },
           { id: "watch", label: "Watch Carl" },
           { id: "why", label: "The problem" },
           { id: "reframe", label: "The reframe" },
@@ -158,38 +159,7 @@ export default function HomePage() {
       {/* ============================================================ */}
       {/* The same forecast, on their own figures                       */}
       {/* ============================================================ */}
-      <Section tone="sand" id="forecast" width="wide">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
-          <div>
-            <SectionHeading
-              eyebrow="Your turn"
-              title="That was an example. Now try your own business."
-              lede="Move four sliders and see the week your cash gets tight. It takes about twenty seconds, and nothing you enter is saved unless you ask us to email it."
-            />
-            <ul className="mt-6 space-y-3" data-stagger>
-              {[
-                "How long your customers take to pay",
-                "How quickly you pay your suppliers",
-                "What you sell in a month",
-                "What is in the bank today",
-              ].map((item) => (
-                <li key={item} className="flex gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="mt-3 h-px w-4 shrink-0 bg-gold-600"
-                  />
-                  <span className="text-[16px] leading-relaxed text-ink-500">
-                    {item}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div data-reveal="up">
-            <ForecastModel />
-          </div>
-        </div>
-      </Section>
+      <ForecastSection />
 
       {/* ============================================================ */}
       {/* Programme introduction video                                  */}
@@ -334,7 +304,12 @@ export default function HomePage() {
                 data-tilt=""
                 className="card-ink h-full rounded-xs border border-paper-100/15 p-6"
               >
-                <OutcomeArt index={i} />
+                <Scene3D
+                  spec={{ name: "outcome", index: i }}
+                  className="-mx-2 h-44"
+                >
+                  <OutcomeArt index={i} />
+                </Scene3D>
                 <h3 className="mt-5 font-display text-[1.45rem] leading-snug text-paper-100">
                   {o.title}
                 </h3>

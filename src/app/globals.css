@@ -1138,3 +1138,58 @@ body {
 @media print {
   .js-on [data-reveal] .words > span { opacity: 1; transform: none; }
 }
+
+/* ==================================================================
+   3D scenes: see lib/threeKit.ts and components/Scene3D.tsx
+   ================================================================== */
+
+/* The flat version stays hidden while the 3D one is on its way. */
+.js-on [data-mode="waiting"] .scene3d-flat { visibility: hidden; }
+
+/* The jar stands in a dark room with a lamp behind it. */
+.jar-room {
+  background-image:
+    radial-gradient(60% 55% at 50% 42%, rgba(58, 90, 166, 0.42), transparent 72%),
+    linear-gradient(180deg, var(--color-ink-900), #0a1738 60%, var(--color-ink-900));
+  box-shadow: 0 40px 80px -44px rgba(5, 14, 36, 0.85);
+}
+.jar-choice {
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.jar-choice:active { transform: scale(0.985); }
+.jar-choice-coin {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-ink-300);
+  transition: transform 0.7s var(--ease-out-expo), background-color 0.3s ease, border-color 0.3s ease;
+}
+.jar-choice.is-on .jar-choice-coin {
+  border-color: var(--color-gold-200);
+  background: linear-gradient(135deg, var(--color-gold-200), var(--color-gold-500) 60%, var(--color-gold-600));
+  transform: rotateY(360deg);
+}
+
+/* The ledger keeps its place beside the weeks as they scroll past. */
+@media (min-width: 1024px) {
+  .week-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 2.5rem;
+  }
+  .week-book-stage { position: sticky; top: calc(50vh - 14.5rem); align-self: start; }
+  .week-book .deck-slot { position: static; padding-bottom: 2rem; }
+  .week-book .deck-slot:not(:last-child) .deck-sheet { animation: none; }
+}
+/* No 3D: the weeks take the whole width back. */
+.week-book:has([data-mode="flat"]),
+html:not(.js-on) .week-book { display: block; }
+.week-book:has([data-mode="flat"]) .week-book-stage,
+html:not(.js-on) .week-book-stage,
+.closing [data-mode="flat"],
+html:not(.js-on) .closing .scene3d { display: none; }
