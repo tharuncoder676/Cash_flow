@@ -87,6 +87,13 @@ check("Email templates escape dynamic fields and enforce fetch timeouts", () => 
   assert.match(src, /escapeHtml/);
   assert.match(src, /stripCrlf/);
   assert.match(src, /AbortSignal\.timeout/);
+  // SMTP: always encrypted, never waits for ever, never reads files or links.
+  assert.match(src, /secure:\s*true/);
+  assert.match(src, /minVersion:\s*"TLSv1\.2"/);
+  assert.equal(/rejectUnauthorized/.test(src), false);
+  assert.match(src, /socketTimeout/);
+  assert.match(src, /disableFileAccess:\s*true/);
+  assert.match(src, /disableUrlAccess:\s*true/);
   assert.equal(src.includes("Carl Reader"), false);
 });
 

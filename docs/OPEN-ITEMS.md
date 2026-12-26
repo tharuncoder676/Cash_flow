@@ -17,9 +17,12 @@ Search the codebase for `TO CONFIRM` to find each one in context.
   sign-ups on the waitlist and diagnostic have been received by email.
 
 ### Email
-- **Needed:** `RESEND_API_KEY` and `EMAIL_FROM` in Vercel (Production), with the
-  sending domain verified in Resend. Until then sign-ups are saved but no email
-  is sent, and the forms say so.
+- **How:** the site sends through Carl's own Google Workspace mailbox.
+- **Needed:** `SMTP_PASSWORD` in Vercel (Production only, marked Sensitive): a
+  Google app password that Carl creates. Until then sign-ups are saved but no
+  email is sent, and the forms say so.
+- **Care:** the app password opens the whole mailbox. If it may have leaked,
+  Carl deletes it in the Google account and creates a new one.
 
 ### Domain
 - **Needed:** `www.cashflowmastery.co` registered and connected in Vercel, with
@@ -72,7 +75,7 @@ captions, adjustable playback speed and signed private URLs. Decision needed
 before lessons are uploaded.
 
 ### Email and CRM
-- Transactional (receipt, welcome, password reset): Resend or Postmark.
+- Transactional (welcome, sign-ups): Carl's Google mailbox, up to 2,000 a day.
 - Marketing (nurture sequence, cohort announcements): MailerLite or ConvertKit.
 - The hook is already in place — `src/app/api/leads/route.ts` and the webhook
   both carry a `TODO(phase-two)` at the exact call site.

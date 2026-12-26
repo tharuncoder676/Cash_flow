@@ -1,4 +1,6 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
+import nodemailer from "nodemailer";
 import { carl, cohort, contact, curriculumPdf, site } from "@/content/course";
 import {
   MAX_SCORE,
@@ -9,31 +11,102 @@ import {
 } from "@/content/diagnostic";
 import { isValidEmail, type LeadSource } from "@/lib/leads";
 import {
-  describeError,
   escapeHtml,
+  rateLimit,
   sanitizeHtmlFragment,
   stripCrlf,
 } from "@/lib/security";
 import { getSiteUrl } from "@/lib/stripe";
 
 /**
- * Resend Email Infrastructure.
+ * Email, sent through Carl's own Google Workspace mailbox over SMTP.
  *
- * Uses native fetch with explicit timeouts to interact with the Resend REST API.
- * All dynamic fields are HTML-escaped and CRLF-stripped before dispatch.
+ * The only setting is `SMTP_PASSWORD`: a Google app password, never the
+ * password Carl signs in with. The connection is always encrypted, every
+ * dynamic field is HTML-escaped and CRLF-stripped, and addresses are passed as
+ * data rather than as text to be parsed.
  */
 
-const RESEND_API_URL = "https://api.resend.com/emails";
-const FETCH_TIMEOUT_MS = 15_000;
+const SMTP_TIMEOUT_MS = 10_000;
+/**
+ * Sign-up emails in a day, per server. Google allows 2,000 a day and then
+ * blocks the mailbox, which would stop Carl's ordinary email as well, so a
+ * flood of sign-ups must not get near it. Paid customers are never counted.
+ */
+const LEAD_EMAILS_PER_DAY = 300;
 
-function getApiKey(): string | null {
-  return process.env.RESEND_API_KEY ?? null;
+type Message = {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  html?: string;
+  text?: string;
+  headers?: Record<string, string>;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
+};
+
+/** Google shows app passwords in groups of four; the spaces are not part of it. */
+function smtpPassword(): string | null {
+  return process.env.SMTP_PASSWORD?.replace(/\s+/g, "") || null;
 }
 
-function getFromAddress(): string {
-  const configured = process.env.EMAIL_FROM?.trim();
-  if (configured) return stripCrlf(configured);
-  return `${carl.name} <${contact.email}>`;
+/** The mailbox that signs in, and so the address every email comes from. */
+function mailbox(): string {
+  return stripCrlf(process.env.SMTP_USER ?? "") || contact.email;
+}
+
+function openMailer(pass: string) {
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT) || 465,
+    secure: true,
+    auth: { user: mailbox(), pass },
+    tls: { minVersion: "TLSv1.2" },
+    connectionTimeout: SMTP_TIMEOUT_MS,
+    greetingTimeout: SMTP_TIMEOUT_MS,
+    socketTimeout: SMTP_TIMEOUT_MS,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+}
+
+/** What went wrong, without the server's reply: that can repeat addresses. */
+function smtpReason(err: unknown): string {
+  const { code, responseCode, command } = err as Record<string, unknown>;
+  if (code === "EAUTH") return "sign-in refused, check SMTP_PASSWORD (EAUTH)";
+  return [code, responseCode, command].filter(Boolean).join(" ") || "unknown error";
+}
+
+/** Emails already sent by this server, so a repeat request sends nothing new. */
+const alreadySent = new Set<string>();
+
+/** Sends one email. `key` names it: the same key is never sent twice. */
+async function send(key: string, message: Message): Promise<boolean> {
+  const pass = smtpPassword();
+  if (!pass) return false;
+  if (alreadySent.has(key)) return true;
+  if (alreadySent.size > 2_000) alreadySent.clear();
+  alreadySent.add(key);
+
+  const { to, ...rest } = message;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await openMailer(pass).sendMail({
+        ...rest,
+        from: { name: carl.name, address: mailbox() },
+        to: { name: "", address: stripCrlf(to) },
+        subject: stripCrlf(message.subject),
+      });
+      return true;
+    } catch (err) {
+      // Try again only if it never connected: anything later may have gone out.
+      const { code, syscall } = err as { code?: string; syscall?: string };
+      if (attempt === 1 && (code === "EDNS" || syscall === "connect")) continue;
+      alreadySent.delete(key);
+      console.error("[email] send failed —", smtpReason(err));
+      return false;
+    }
+  }
 }
 
 export type EnrolmentEmailProps = {
@@ -50,13 +123,10 @@ export type EnrolmentEmailProps = {
  */
 export async function sendEnrolmentConfirmationEmail(
   props: EnrolmentEmailProps,
-): Promise<{ success: boolean; id?: string; error?: string }> {
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    console.warn(
-      "[email] RESEND_API_KEY is not configured — skipping automated welcome email.",
-    );
-    return { success: false, error: "RESEND_API_KEY not set" };
+): Promise<{ success: boolean; error?: string }> {
+  if (!emailConfigured()) {
+    console.warn("[email] SMTP_PASSWORD is not configured — skipping automated welcome email.");
+    return { success: false, error: "SMTP_PASSWORD not set" };
   }
 
   const recipient = stripCrlf(props.to).toLowerCase();
@@ -149,16 +219,16 @@ ${h2("Before week 1")}${paragraphs(before).html}`,
 
   const curriculum = await curriculumAttachment(curriculumUrl);
   const sent = await send(`welcome/${reference}`, {
-    to: [recipient],
-    reply_to: contact.email,
+    to: recipient,
+    replyTo: contact.email,
     subject: `Your place on ${site.name} is confirmed`,
     html,
     text,
     attachments: [
       {
         filename: "cash-flow-mastery-sessions.ics",
-        content: Buffer.from(sessionsCalendar()).toString("base64"),
-        content_type: "text/calendar",
+        content: Buffer.from(sessionsCalendar()),
+        contentType: "text/calendar",
       },
       ...(curriculum ? [curriculum] : []),
     ],
@@ -202,13 +272,14 @@ function sessionsCalendar(): string {
  */
 async function curriculumAttachment(
   url: string,
-): Promise<{ filename: string; content: string } | null> {
+): Promise<NonNullable<Message["attachments"]>[number] | null> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(5_000) });
     if (!res.ok || !res.headers.get("content-type")?.includes("pdf")) return null;
     return {
       filename: "cash-flow-mastery-curriculum.pdf",
-      content: Buffer.from(await res.arrayBuffer()).toString("base64"),
+      content: Buffer.from(await res.arrayBuffer()),
+      contentType: "application/pdf",
     };
   } catch {
     return null;
@@ -251,29 +322,11 @@ export async function sendPaymentAlert(
   reference: string,
 ): Promise<void> {
   console.error(`[payment-alert] ${reason} — ${reference}`);
-  const apiKey = getApiKey();
-  if (!apiKey) return;
-
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `alert/${reference}/${reason}`.slice(0, 256),
-      },
-      body: JSON.stringify({
-        from: getFromAddress(),
-        to: [contact.email],
-        subject: stripCrlf(`Payment needs review — ${reason}`),
-        text: `${reason}\n\nStripe reference: ${reference}\n\nOpen the Stripe dashboard and search for this reference.`,
-      }),
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) console.error("[payment-alert] email failed:", res.status);
-  } catch (err) {
-    console.error("[payment-alert] email failed —", describeError(err));
-  }
+  await send(`alert/${reference}/${reason}`, {
+    to: contact.email,
+    subject: `Payment needs review — ${reason}`,
+    text: `${reason}\n\nStripe reference: ${reference}\n\nOpen the Stripe dashboard and search for this reference.`,
+  });
 }
 
 /**
@@ -284,10 +337,7 @@ export async function sendEmailBroadcast(props: {
   subject: string;
   htmlContent: string;
 }): Promise<{ total: number; sent: number; errors: number }> {
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured.");
-  }
+  if (!emailConfigured()) throw new Error("SMTP_PASSWORD is not configured.");
 
   const safeSubject = stripCrlf(props.subject).slice(0, 200);
   // The consent wording promises an unsubscribe in every email.
@@ -299,29 +349,16 @@ export async function sendEmailBroadcast(props: {
   let sent = 0;
   let errors = 0;
 
+  const batch = randomUUID();
   for (const recipient of validRecipients) {
-    try {
-      const res = await fetch(RESEND_API_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: getFromAddress(),
-          to: [recipient],
-          subject: safeSubject,
-          html: safeHtml,
-          headers: { "List-Unsubscribe": `<${unsubscribe}>` },
-        }),
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      });
-
-      if (res.ok) sent++;
-      else errors++;
-    } catch {
-      errors++;
-    }
+    const ok = await send(`broadcast/${batch}/${recipient}`, {
+      to: recipient,
+      subject: safeSubject,
+      html: safeHtml,
+      headers: { "List-Unsubscribe": `<${unsubscribe}>` },
+    });
+    if (ok) sent++;
+    else errors++;
   }
 
   return { total: validRecipients.length, sent, errors };
@@ -333,7 +370,7 @@ export async function sendEmailBroadcast(props: {
 
 /** Whether sign-up emails can go out at all, so forms never promise one. */
 export function emailConfigured(): boolean {
-  return Boolean(getApiKey());
+  return Boolean(smtpPassword());
 }
 
 export type LeadEmailProps = {
@@ -443,31 +480,6 @@ function forecastCopy(context: string | null): Copy {
   };
 }
 
-async function send(
-  key: string,
-  message: Record<string, unknown>,
-): Promise<boolean> {
-  const apiKey = getApiKey();
-  if (!apiKey) return false;
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": key.slice(0, 256),
-      },
-      body: JSON.stringify({ from: getFromAddress(), ...message }),
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) console.error("[email] send failed:", res.status);
-    return res.ok;
-  } catch (err) {
-    console.error("[email] send failed —", describeError(err));
-    return false;
-  }
-}
-
 /**
  * One email to the person who signed up, and one to Carl.
  *
@@ -478,7 +490,12 @@ async function send(
  */
 export async function sendLeadEmails(props: LeadEmailProps): Promise<void> {
   if (!emailConfigured()) {
-    console.warn("[email] RESEND_API_KEY is not configured — sign-up saved, no email sent.");
+    console.warn("[email] SMTP_PASSWORD is not configured — sign-up saved, no email sent.");
+    return;
+  }
+
+  if (!rateLimit("email:leads", LEAD_EMAILS_PER_DAY, 24 * 60 * 60_000).ok) {
+    console.error("[email] daily sign-up email limit reached — sign-up saved, no email sent.");
     return;
   }
 
@@ -501,19 +518,19 @@ export async function sendLeadEmails(props: LeadEmailProps): Promise<void> {
 
   // The same sign-up sent twice within the hour produces one email.
   const hour = Math.floor(Date.now() / 3_600_000);
-  const key = `lead/${props.leadId}/${hour}`;
+  const key = `lead/${props.source}/${props.leadId}/${hour}`;
 
   await Promise.all([
     send(`${key}/visitor`, {
-      to: [stripCrlf(props.to)],
-      reply_to: contact.email,
+      to: props.to,
+      replyTo: contact.email,
       subject: copy.subject,
       html,
       text: `${copy.heading}\n\n${copy.text}\n\nSee the programme: ${link}\n\n${SIGN_OFF}\n\n${reason}`,
     }),
     send(`${key}/owner`, {
-      to: [contact.email],
-      reply_to: stripCrlf(props.to),
+      to: contact.email,
+      replyTo: stripCrlf(props.to),
       subject: `New ${props.source} sign-up`,
       text: [
         `Email: ${props.to}`,
