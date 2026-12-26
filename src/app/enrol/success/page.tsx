@@ -228,8 +228,8 @@ export default async function SuccessPage({
             b: "Your receipt and a welcome email from Carl arrive within a few minutes. If nothing lands, check spam before emailing us.",
           },
           {
-            t: "Download the workbook",
-            b: "The welcome email carries the 13-week forecast template and the Cash Visibility Diagnostic. Run the diagnostic before week 1 — it sets your baseline.",
+            t: "Take the diagnostic",
+            b: "The welcome email has the curriculum, a calendar file and a link to the Cash Visibility Diagnostic. Run the diagnostic before week 1. It sets your baseline.",
           },
           {
             t: "Put the live sessions in your diary",

@@ -72,119 +72,171 @@ export async function sendEnrolmentConfirmationEmail(
   const amountFormatted = (props.amountMinor / 100).toLocaleString("en-US", {
     style: "currency",
     currency: safeCurrency,
+    // "USD 550.00", as on the site: a bare $ is ambiguous outside the US.
+    currencyDisplay: "code",
   });
 
-  const safeStudentName = escapeHtml(props.name?.trim() || "Founding Member");
-  const safeEnrolmentId = escapeHtml(stripCrlf(props.enrolmentId));
-  const safeTier = escapeHtml(stripCrlf(props.tier).replace(/_/g, " ").toUpperCase());
-  const safeAmount = escapeHtml(amountFormatted);
-  const safeCurriculumUrl = escapeHtml(`${getSiteUrl()}${curriculumPdf.href}`);
-  const safeContactEmail = escapeHtml(contact.email);
-  const safeContactPhone = escapeHtml(contact.phone);
-  const safeBrandName = escapeHtml(site.name);
-  const safeParentName = escapeHtml(site.parentBrand.name);
-  const safeCarlName = escapeHtml(carl.name);
+  const name = props.name?.trim();
+  const reference = stripCrlf(props.enrolmentId);
+  const heading = name ? `Welcome, ${name}.` : "Welcome.";
+  const intro = `Your payment has gone through and your place in the ${site.name} founding cohort is confirmed.`;
+  const details: [string, string][] = [
+    ["Paid", amountFormatted],
+    ["Your reference", reference],
+  ];
+  const sessions = cohort.liveSession.startsAt.map((iso, i): [string, string] => [
+    `Week ${i + 1}`,
+    `${new Date(iso).toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Dubai",
+    })}, 7:00 PM GST`,
+  ]);
+  const times = [
+    `Each session starts at ${cohort.liveSession.times} and runs ${cohort.liveSession.duration}.`,
+    cohort.liveSession.clockChange,
+    "Open the calendar file attached to this email to add all four to your diary. The joining link comes in a separate email before the first session.",
+  ];
+  const diagnosticUrl = `${getSiteUrl()}/diagnostic`;
+  const curriculumUrl = `${getSiteUrl()}${curriculumPdf.href}`;
+  const before = [
+    "Take the free diagnostic. It takes about four minutes and gives you a starting point to measure against.",
+    "Have your bank balance, sales ledger and supplier balances to hand. The course works on real figures.",
+  ];
+  const closing =
+    "If you have a question before we start, reply to this email and it comes straight to me.";
+  const reason = `You are getting this because you bought a place on ${site.name}. Terms and refunds: ${getSiteUrl()}/legal`;
 
-  const html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Welcome to ${safeBrandName}</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #050e24; color: #fbf8f1; margin: 0; padding: 30px 15px; }
-    .card { max-width: 600px; margin: 0 auto; background-color: #0a1631; border: 1px solid rgba(212,162,76,0.3); border-radius: 4px; overflow: hidden; }
-    .header { background-color: #050e24; padding: 24px 30px; border-bottom: 1px solid rgba(212,162,76,0.25); text-align: left; }
-    .brand { color: #fbf8f1; font-size: 20px; font-weight: bold; }
-    .brand-gold { color: #d4a24c; font-style: italic; }
-    .content { padding: 32px 30px; line-height: 1.65; color: #ebe2ce; }
-    .h1 { color: #fbf8f1; font-size: 24px; margin-top: 0; margin-bottom: 16px; }
-    .badge { display: inline-block; background: rgba(212,162,76,0.15); color: #e8bc6c; border: 1px solid rgba(212,162,76,0.3); padding: 4px 10px; font-size: 11px; font-family: monospace; text-transform: uppercase; border-radius: 2px; margin-bottom: 20px; }
-    .receipt-box { background: #050e24; border: 1px solid rgba(251,248,241,0.1); padding: 20px; border-radius: 2px; margin: 24px 0; font-family: monospace; font-size: 13px; }
-    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #ddd0b4; }
-    .receipt-total { border-top: 1px dashed rgba(212,162,76,0.4); padding-top: 10px; margin-top: 10px; font-weight: bold; color: #fbf8f1; }
-    .btn { display: inline-block; background: #d4a24c; color: #050e24; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 2px; text-transform: uppercase; font-size: 12px; letter-spacing: 0.1em; margin: 20px 0; }
-    .footer { padding: 24px 30px; background: #050e24; border-top: 1px solid rgba(251,248,241,0.08); font-size: 12px; color: #5b6788; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <span class="brand">Cash Flow <span class="brand-gold">Mastery</span></span>
-    </div>
-    <div class="content">
-      <span class="badge">Founding Cohort Confirmed</span>
-      <h1 class="h1">Welcome, ${safeStudentName}.</h1>
-      <p>Your place in the founding cohort of <strong>${safeBrandName}</strong> is officially secured and recorded on our ledger.</p>
+  const h2 = (text: string) =>
+    `<h2 style="margin:28px 0 12px;font-size:18px;color:#050e24">${escapeHtml(text)}</h2>`;
+  const table = (rows: [string, string][]) =>
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 16px">${rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="padding:10px 12px 10px 0;border-top:1px solid #ddd0b4;font-size:15px;color:#5b6788;white-space:nowrap;vertical-align:top">${escapeHtml(k)}</td><td style="padding:10px 0;border-top:1px solid #ddd0b4;font-size:15px;line-height:1.5;color:#152246;font-weight:bold">${escapeHtml(v)}</td></tr>`,
+      )
+      .join("")}</table>`;
 
-      <div class="receipt-box">
-        <div class="receipt-row"><span>MEMBER REF:</span><span>${safeEnrolmentId}</span></div>
-        <div class="receipt-row"><span>COHORT TIER:</span><span>${safeTier}</span></div>
-        <div class="receipt-row"><span>PAYMENT STATUS:</span><span>PAID IN FULL</span></div>
-        <div class="receipt-row receipt-total"><span>TOTAL INVESTMENT:</span><span>${safeAmount}</span></div>
-      </div>
+  const html = emailShell({
+    title: `Welcome to ${site.name}`,
+    heading,
+    body: `${paragraphs([intro]).html}${table(details)}
+${h2("Your four live sessions with Carl")}${table(sessions)}${paragraphs(times).html}
+${h2("Before week 1")}${paragraphs(before).html}`,
+    button: { href: diagnosticUrl, label: "Take the diagnostic" },
+    after: `<p ${P}><a href="${escapeHtml(curriculumUrl)}" style="color:#7a5617">Download the curriculum (PDF)</a></p>${paragraphs([closing]).html}`,
+    reason,
+  });
+  const rowsText = (rows: [string, string][]) =>
+    rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const text = [
+    heading,
+    intro,
+    rowsText(details),
+    "Your four live sessions with Carl",
+    rowsText(sessions),
+    ...times,
+    "Before week 1",
+    ...before,
+    `Take the diagnostic: ${diagnosticUrl}`,
+    `Download the curriculum: ${curriculumUrl}`,
+    closing,
+    SIGN_OFF,
+    reason,
+  ].join("\n\n");
 
-      <h3 style="color: #fbf8f1; margin-top: 24px; font-size: 16px;">Next Steps &amp; Preparation:</h3>
-      <ol style="padding-left: 20px; color: #ddd0b4;">
-        <li style="margin-bottom: 10px;"><strong>Calendar Invitations:</strong> You will receive calendar and live-session links for all 4 weekly sessions prior to our kickoff date.</li>
-        <li style="margin-bottom: 10px;"><strong>Course Curriculum:</strong> Download the full four-week programme overview below.</li>
-        <li style="margin-bottom: 10px;"><strong>Direct Access:</strong> Reply to this email or message Carl directly with any pre-cohort questions.</li>
-      </ol>
-
-      <p style="text-align: center;">
-        <a href="${safeCurriculumUrl}" class="btn">Download Programme Curriculum (PDF)</a>
-      </p>
-
-      <p style="margin-top: 30px; font-size: 14px; color: #ddd0b4;">
-        I look forward to working through your numbers together and giving you complete forward visibility over your cash.
-      </p>
-      <p style="font-size: 14px; color: #fbf8f1; margin-bottom: 0;">
-        <strong>${safeCarlName}</strong><br />
-        <span style="color: #d4a24c; font-size: 12px;">${safeParentName} · UAE</span>
-      </p>
-    </div>
-    <div class="footer">
-      © ${new Date().getFullYear()} ${safeBrandName} by ${safeParentName}. All rights reserved.<br />
-      Need assistance? Contact <a href="mailto:${safeContactEmail}" style="color: #d4a24c;">${safeContactEmail}</a> or WhatsApp ${safeContactPhone}.
-    </div>
-  </div>
-</body>
-</html>
-  `;
-
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        // Resend drops a repeat, so a retry cannot send a second welcome.
-        "Idempotency-Key": `welcome/${stripCrlf(props.enrolmentId)}`,
+  const curriculum = await curriculumAttachment(curriculumUrl);
+  const sent = await send(`welcome/${reference}`, {
+    to: [recipient],
+    reply_to: contact.email,
+    subject: `Your place on ${site.name} is confirmed`,
+    html,
+    text,
+    attachments: [
+      {
+        filename: "cash-flow-mastery-sessions.ics",
+        content: Buffer.from(sessionsCalendar()).toString("base64"),
+        content_type: "text/calendar",
       },
-      body: JSON.stringify({
-        from: getFromAddress(),
-        to: [recipient],
-        subject: stripCrlf(
-          `Welcome to ${site.name} — Founding Cohort Confirmation (${props.enrolmentId})`,
-        ),
-        html,
-      }),
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
+      ...(curriculum ? [curriculum] : []),
+    ],
+  });
+  return sent ? { success: true } : { success: false, error: "Dispatch failed" };
+}
 
-    if (!res.ok) {
-      // Status only: the response body can repeat the recipient's address.
-      console.error("[email] Resend API error:", res.status);
-      return { success: false, error: `Resend HTTP ${res.status}` };
-    }
+const SIGN_OFF = `${carl.name}, ${site.parentBrand.name}`;
 
-    const data = (await res.json()) as { id?: string };
-    console.info(`[email] Welcome email delivered (ID: ${data.id ?? "unknown"})`);
-    return { success: true, id: data.id };
-  } catch (err) {
-    console.error("[email] Failed to send welcome email —", describeError(err));
-    return { success: false, error: "Dispatch failed" };
+/** The four live sessions as one calendar file that any calendar app opens. */
+function sessionsCalendar(): string {
+  const stamp = (date: Date) =>
+    date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const events = cohort.liveSession.startsAt.flatMap((iso, i) => {
+    const start = new Date(iso);
+    return [
+      "BEGIN:VEVENT",
+      `UID:session-${i + 1}-${stamp(start)}@cash-flow-mastery`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(start)}`,
+      `DTEND:${stamp(new Date(start.getTime() + 75 * 60_000))}`,
+      `SUMMARY:${site.name}: week ${i + 1} live session`,
+      "DESCRIPTION:The joining link is sent by email before the first session.",
+      "LOCATION:Online",
+      "END:VEVENT",
+    ];
+  });
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    `PRODID:-//${site.parentBrand.name}//${site.name}//EN`,
+    ...events,
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}
+
+/**
+ * The curriculum as an attachment, or null if it cannot be read. The email
+ * links to it as well, so a failure here must never hold up the welcome.
+ */
+async function curriculumAttachment(
+  url: string,
+): Promise<{ filename: string; content: string } | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    if (!res.ok || !res.headers.get("content-type")?.includes("pdf")) return null;
+    return {
+      filename: "cash-flow-mastery-curriculum.pdf",
+      content: Buffer.from(await res.arrayBuffer()).toString("base64"),
+    };
+  } catch {
+    return null;
   }
+}
+
+/** The one layout every email uses. `body` and `after` are ready-made HTML. */
+function emailShell(props: {
+  title: string;
+  heading: string;
+  body: string;
+  button: { href: string; label: string };
+  after?: string;
+  reason: string;
+}): string {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(props.title)}</title></head>
+<body style="margin:0;padding:28px 14px;background:#f5efe2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="max-width:580px;margin:0 auto;background:#fdfcf8;border-top:4px solid #d4a24c">
+<p style="margin:0;padding:20px 28px;background:#050e24;color:#fbf8f1;font-size:18px;font-weight:bold">${escapeHtml(site.name)}</p>
+<div style="padding:28px">
+<h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#050e24">${escapeHtml(props.heading)}</h1>
+${props.body}
+<p style="margin:28px 0"><a href="${escapeHtml(props.button.href)}" style="display:inline-block;padding:14px 24px;background:#d4a24c;color:#050e24;font-weight:bold;text-decoration:none">${escapeHtml(props.button.label)}</a></p>
+${props.after ?? ""}
+<p ${P}>${escapeHtml(SIGN_OFF)}</p>
+</div>
+<p style="margin:0;padding:18px 28px;border-top:1px solid #ddd0b4;font-size:12px;line-height:1.5;color:#5b6788">${escapeHtml(props.reason)}</p>
+</div></body></html>`;
 }
 
 /**
@@ -408,10 +460,10 @@ async function send(
       body: JSON.stringify({ from: getFromAddress(), ...message }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) console.error("[email] sign-up email failed:", res.status);
+    if (!res.ok) console.error("[email] send failed:", res.status);
     return res.ok;
   } catch (err) {
-    console.error("[email] sign-up email failed —", describeError(err));
+    console.error("[email] send failed —", describeError(err));
     return false;
   }
 }
@@ -438,20 +490,14 @@ export async function sendLeadEmails(props: LeadEmailProps): Promise<void> {
         : forecastCopy(props.context);
 
   const link = `${getSiteUrl()}/course`;
-  const sign = `${carl.name}, ${site.parentBrand.name}`;
   const reason = `You are getting this because this address was entered at ${site.name}. If that was not you, ignore it and nothing more will be sent.`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(copy.subject)}</title></head>
-<body style="margin:0;padding:28px 14px;background:#f5efe2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<div style="max-width:580px;margin:0 auto;background:#fdfcf8;border-top:4px solid #d4a24c">
-<p style="margin:0;padding:20px 28px;background:#050e24;color:#fbf8f1;font-size:18px;font-weight:bold">${escapeHtml(site.name)}</p>
-<div style="padding:28px">
-<h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#050e24">${escapeHtml(copy.heading)}</h1>
-${copy.html}
-<p style="margin:28px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 24px;background:#d4a24c;color:#050e24;font-weight:bold;text-decoration:none">See the programme</a></p>
-<p ${P}>${escapeHtml(sign)}</p>
-</div>
-<p style="margin:0;padding:18px 28px;border-top:1px solid #ddd0b4;font-size:12px;line-height:1.5;color:#5b6788">${escapeHtml(reason)}</p>
-</div></body></html>`;
+  const html = emailShell({
+    title: copy.subject,
+    heading: copy.heading,
+    body: copy.html,
+    button: { href: link, label: "See the programme" },
+    reason,
+  });
 
   // The same sign-up sent twice within the hour produces one email.
   const hour = Math.floor(Date.now() / 3_600_000);
@@ -463,7 +509,7 @@ ${copy.html}
       reply_to: contact.email,
       subject: copy.subject,
       html,
-      text: `${copy.heading}\n\n${copy.text}\n\nSee the programme: ${link}\n\n${sign}\n\n${reason}`,
+      text: `${copy.heading}\n\n${copy.text}\n\nSee the programme: ${link}\n\n${SIGN_OFF}\n\n${reason}`,
     }),
     send(`${key}/owner`, {
       to: [contact.email],
