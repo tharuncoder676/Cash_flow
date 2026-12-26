@@ -55,7 +55,7 @@ export default function WaitlistForm() {
           You’re on the priority list.
         </h2>
         <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-400">
-          You’ll receive the dates and payment link before enrolment opens
+          You’ll receive the payment link before enrolment opens
           publicly. No other email unless you ticked the box.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

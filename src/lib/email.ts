@@ -1,6 +1,13 @@
 import "server-only";
-import { carl, contact, curriculumPdf, site } from "@/content/course";
-import { isValidEmail } from "@/lib/leads";
+import { carl, cohort, contact, curriculumPdf, site } from "@/content/course";
+import {
+  MAX_SCORE,
+  answerOptions,
+  focusCopy,
+  questions,
+  scoreDiagnostic,
+} from "@/content/diagnostic";
+import { isValidEmail, type LeadSource } from "@/lib/leads";
 import {
   describeError,
   escapeHtml,
@@ -266,4 +273,211 @@ export async function sendEmailBroadcast(props: {
   }
 
   return { total: validRecipients.length, sent, errors };
+}
+
+/* ------------------------------------------------------------------ */
+/* Sign-up emails                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Whether sign-up emails can go out at all, so forms never promise one. */
+export function emailConfigured(): boolean {
+  return Boolean(getApiKey());
+}
+
+export type LeadEmailProps = {
+  leadId: string;
+  to: string;
+  source: LeadSource;
+  /** Shown to Carl only. Never placed in the visitor's email. */
+  name: string | null;
+  company: string | null;
+  marketingConsent: boolean;
+  /** Diagnostic answers by question id, already checked by the caller. */
+  answers: Record<string, number> | null;
+  /** Forecast figures, already sanitised JSON. */
+  context: string | null;
+};
+
+type Copy = { subject: string; heading: string; html: string; text: string };
+
+const P = 'style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#35425f"';
+
+function paragraphs(lines: string[]): Pick<Copy, "html" | "text"> {
+  return {
+    html: lines.map((l) => `<p ${P}>${escapeHtml(l)}</p>`).join(""),
+    text: lines.join("\n\n"),
+  };
+}
+
+function waitlistCopy(): Copy {
+  return {
+    subject: `You’re on the ${site.name} waitlist`,
+    heading: "You’re on the priority list.",
+    ...paragraphs([
+      "Thank you for joining the founding cohort waitlist. You will get the payment link before enrolment opens publicly.",
+      `The four live sessions with Carl are on Tuesdays: 23 February, 2 March, 9 March and 16 March 2027, at ${cohort.liveSession.times}.`,
+      cohort.liveSession.clockChange,
+      "Joining the waitlist does not reserve a place and costs nothing. If you have a question, just reply to this email.",
+    ]),
+  };
+}
+
+function diagnosticCopy(answers: Record<string, number> | null): Copy {
+  const result = answers ? scoreDiagnostic(answers) : null;
+  const intro = result
+    ? paragraphs([
+        `You scored ${result.total} out of ${MAX_SCORE}: ${result.band.label.toLowerCase()}. ${result.band.body}`,
+        `Start with: ${focusCopy[result.focus].title}. ${focusCopy[result.focus].why}`,
+      ])
+    : paragraphs(["Thank you for taking the Cash Visibility Diagnostic."]);
+
+  const rows = questions.map((q) => {
+    const answer = answerOptions.find((o) => o.value === answers?.[q.id]);
+    const good = q.good === "yes" ? 2 : 0;
+    return {
+      statement: q.statement,
+      answer: answer?.label ?? "Not answered",
+      warning: answer !== undefined && answer.value !== good,
+    };
+  });
+
+  return {
+    subject: "Your Cash Visibility Diagnostic",
+    heading: result ? result.band.headline : "Your diagnostic worksheet.",
+    html: `${intro.html}
+<h2 style="margin:28px 0 12px;font-size:18px;color:#050e24">Your worksheet</h2>
+<p ${P}>Work through the lines marked as a warning sign first, then answer all ten again in a month.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows
+      .map(
+        (r, i) =>
+          `<tr><td style="padding:12px 8px 12px 0;border-top:1px solid #ddd0b4;font-size:15px;line-height:1.5;color:#152246">${i + 1}. ${escapeHtml(r.statement)}</td><td style="padding:12px 0;border-top:1px solid #ddd0b4;font-size:14px;text-align:right;white-space:nowrap;color:${r.warning ? "#94351f" : "#2f6d55"}">${escapeHtml(r.answer)}${r.warning ? "<br>Warning sign" : ""}</td></tr>`,
+      )
+      .join("")}</table>`,
+    text: `${intro.text}\n\nYour worksheet\n\n${rows
+      .map(
+        (r, i) =>
+          `${i + 1}. ${r.statement}\n   ${r.answer}${r.warning ? " (warning sign)" : ""}`,
+      )
+      .join("\n")}`,
+  };
+}
+
+function forecastCopy(context: string | null): Copy {
+  let data: Record<string, unknown> = {};
+  try {
+    data = context ? (JSON.parse(context) as Record<string, unknown>) : {};
+  } catch {
+    // Fall through to the general wording.
+  }
+  const num = (key: string) => {
+    const v = data[key];
+    return typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null;
+  };
+  const week = num("lowWeek");
+  const low = num("lowCash");
+  const usd = (n: number) => `${n < 0 ? "-" : ""}USD ${Math.abs(n).toLocaleString("en-US")}`;
+
+  return {
+    subject: "Your 13-week cash forecast",
+    heading:
+      week !== null ? `Week ${week} is your tightest week.` : "Your forecast.",
+    ...paragraphs([
+      week !== null && low !== null
+        ? `On the figures you entered, cash reaches its lowest point in week ${week}, at ${usd(low)}.`
+        : "Thank you for trying the forecast.",
+      "This is an illustration from four figures, not advice about your business. The full forecast you build on the programme uses your own receipts, suppliers, payroll and tax dates.",
+      "If you want to talk it through, just reply to this email.",
+    ]),
+  };
+}
+
+async function send(
+  key: string,
+  message: Record<string, unknown>,
+): Promise<boolean> {
+  const apiKey = getApiKey();
+  if (!apiKey) return false;
+  try {
+    const res = await fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": key.slice(0, 256),
+      },
+      body: JSON.stringify({ from: getFromAddress(), ...message }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) console.error("[email] sign-up email failed:", res.status);
+    return res.ok;
+  } catch (err) {
+    console.error("[email] sign-up email failed —", describeError(err));
+    return false;
+  }
+}
+
+/**
+ * One email to the person who signed up, and one to Carl.
+ *
+ * Anyone can type somebody else's address into a public form, so the visitor's
+ * copy contains no free text from the form: it cannot be used to deliver a
+ * stranger's message under Carl's name. Never throws; the sign-up is already
+ * saved by the time this runs.
+ */
+export async function sendLeadEmails(props: LeadEmailProps): Promise<void> {
+  if (!emailConfigured()) {
+    console.warn("[email] RESEND_API_KEY is not configured — sign-up saved, no email sent.");
+    return;
+  }
+
+  const copy =
+    props.source === "waitlist"
+      ? waitlistCopy()
+      : props.source === "diagnostic"
+        ? diagnosticCopy(props.answers)
+        : forecastCopy(props.context);
+
+  const link = `${getSiteUrl()}/course`;
+  const sign = `${carl.name}, ${site.parentBrand.name}`;
+  const reason = `You are getting this because this address was entered at ${site.name}. If that was not you, ignore it and nothing more will be sent.`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(copy.subject)}</title></head>
+<body style="margin:0;padding:28px 14px;background:#f5efe2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="max-width:580px;margin:0 auto;background:#fdfcf8;border-top:4px solid #d4a24c">
+<p style="margin:0;padding:20px 28px;background:#050e24;color:#fbf8f1;font-size:18px;font-weight:bold">${escapeHtml(site.name)}</p>
+<div style="padding:28px">
+<h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#050e24">${escapeHtml(copy.heading)}</h1>
+${copy.html}
+<p style="margin:28px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 24px;background:#d4a24c;color:#050e24;font-weight:bold;text-decoration:none">See the programme</a></p>
+<p ${P}>${escapeHtml(sign)}</p>
+</div>
+<p style="margin:0;padding:18px 28px;border-top:1px solid #ddd0b4;font-size:12px;line-height:1.5;color:#5b6788">${escapeHtml(reason)}</p>
+</div></body></html>`;
+
+  // The same sign-up sent twice within the hour produces one email.
+  const hour = Math.floor(Date.now() / 3_600_000);
+  const key = `lead/${props.leadId}/${hour}`;
+
+  await Promise.all([
+    send(`${key}/visitor`, {
+      to: [stripCrlf(props.to)],
+      reply_to: contact.email,
+      subject: copy.subject,
+      html,
+      text: `${copy.heading}\n\n${copy.text}\n\nSee the programme: ${link}\n\n${sign}\n\n${reason}`,
+    }),
+    send(`${key}/owner`, {
+      to: [contact.email],
+      reply_to: stripCrlf(props.to),
+      subject: `New ${props.source} sign-up`,
+      text: [
+        `Email: ${props.to}`,
+        `Name: ${props.name ?? "not given"}`,
+        `Company: ${props.company ?? "not given"}`,
+        `Agreed to occasional guidance emails: ${props.marketingConsent ? "yes" : "no"}`,
+        props.context ? `Details: ${props.context}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    }),
+  ]);
 }

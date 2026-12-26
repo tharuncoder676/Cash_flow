@@ -535,7 +535,7 @@ export default function HomePage() {
             </blockquote>
 
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-paper-300/90">
-              {carl.bio[1]}
+              {carl.bio[1]} {carl.bio[2]}
             </p>
 
             <ButtonLink href="/about" variant="onDark" size="sm" className="mt-8">

@@ -98,7 +98,9 @@ export default async function EnrolPage() {
                 {[
                   ["Cohort starts", cohortStartLabel()],
                   ["Format", `${cohort.durationWeeks} weeks, blended`],
-                  ["Live sessions", `${cohort.durationWeeks} with Carl`],
+                  ["Live sessions", "Tuesdays 23 Feb, 2 Mar, 9 Mar and 16 Mar 2027"],
+                  ["Session time", cohort.liveSession.times],
+                  ["Clock change", cohort.liveSession.clockChange],
                   ["Weekly time", cohort.weeklyCommitment],
                   ["Cohort capacity", `${seats.remaining} of ${pricing.cohortCapacity} places remaining`],
                   ["Course access", `${cohort.accessPeriodMonths} months replays & reusable templates`],

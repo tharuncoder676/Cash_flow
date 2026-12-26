@@ -14,6 +14,7 @@ import Mark from "@/components/Mark";
 import StickyEnrol from "@/components/StickyEnrol";
 import ContactBand from "@/components/ContactBand";
 import Odometer from "@/components/Odometer";
+import SessionTimes from "@/components/SessionTimes";
 import { loadSeats } from "@/lib/seats";
 import {
   cohortStartLabel,
@@ -130,8 +131,8 @@ export default async function CoursePage() {
               </p>
               <p className="text-ink-800">
                 None of that is a knowledge problem. It is a visibility problem,
-                and thirteen weeks of visibility changes every one of those
-                decisions.
+                and thirteen weeks of visibility gives you a much clearer basis
+                for those decisions.
               </p>
             </div>
           </div>
@@ -253,7 +254,6 @@ export default async function CoursePage() {
                 ["Lessons", "Short, self-paced, captioned video"],
                 ["Live sessions", cohort.liveSession.cadence],
                 ["Session length", cohort.liveSession.duration],
-                ["Time zone", cohort.liveSession.timezone],
                 ["Weekly commitment", cohort.weeklyCommitment],
                 ["Cohort size", `${pricing.cohortCapacity} participants maximum`],
               ].map(([k, v]) => (
@@ -268,6 +268,7 @@ export default async function CoursePage() {
                 </div>
               ))}
             </dl>
+            <SessionTimes className="mt-10" />
           </div>
 
           <div
@@ -520,7 +521,7 @@ export default async function CoursePage() {
       <section className="band-ink grain bg-ink-800 py-24 sm:py-32">
         <Container width="narrow" className="text-center">
           <Eyebrow tone="cream" className="mb-7">
-            {cohortStartLabel()}
+            Starts {cohortStartLabel()}
           </Eyebrow>
           <h2 className="font-display text-4xl leading-[1.12] tracking-[-0.025em] text-balance text-paper-100 sm:text-5xl">
             Thirteen weeks of warning.
@@ -600,7 +601,7 @@ function PriceCard({
       </ButtonLink>
 
       <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-paper-300/85">
-        {cohortStartLabel()}
+        Starts {cohortStartLabel()}
       </p>
     </div>
   );

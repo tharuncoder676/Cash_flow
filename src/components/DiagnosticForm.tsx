@@ -61,6 +61,7 @@ export default function DiagnosticForm() {
     return (
       <DiagnosticResult
         total={result.total}
+        answers={answers}
         bandLabel={result.band.label}
         headline={result.band.headline}
         body={result.band.body}
@@ -158,6 +159,7 @@ function DiagnosticResult({
   body,
   focusTitle,
   focusWhy,
+  answers,
   onRestart,
 }: {
   total: number;
@@ -166,12 +168,14 @@ function DiagnosticResult({
   body: string;
   focusTitle: string;
   focusWhy: string;
+  answers: Record<string, number>;
   onRestart: () => void;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
   );
   const [message, setMessage] = useState<string | null>(null);
+  const [emailed, setEmailed] = useState(false);
   const { elapsed } = useFillTimer();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -195,6 +199,7 @@ function DiagnosticResult({
           company: data.get("company"),
           marketingConsent: data.get("consent") === "on",
           score: total,
+          answers,
         }),
       });
 
@@ -205,6 +210,10 @@ function DiagnosticResult({
         throw new Error(payload.error ?? "Something went wrong.");
       }
 
+      const saved = (await res.json().catch(() => ({}))) as {
+        emailed?: boolean;
+      };
+      setEmailed(saved.emailed === true);
       setState("done");
     } catch (err) {
       setState("error");
@@ -263,12 +272,12 @@ function DiagnosticResult({
         {state === "done" ? (
           <div>
             <h3 className="font-display text-2xl text-ink-900">
-              On its way.
+              {emailed ? "On its way." : "Your details are saved."}
             </h3>
             <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-400">
-              Check your inbox for the Cash Visibility Diagnostic worksheet and
-              the cash warning-signs checklist. If nothing arrives in ten
-              minutes, look in spam — then email us and we will send it again.
+              {emailed
+                ? "Check your inbox for your score and your ten answers, with the warning signs marked. If nothing arrives in ten minutes, look in spam, then email us and we will send it again."
+                : "Carl will send your worksheet by email. Your score and where to start are above, so note them down if you need them today."}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/course">See the founding cohort</ButtonLink>
@@ -284,8 +293,8 @@ function DiagnosticResult({
               Send me the worksheet
             </h3>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-400">
-              We will email the full diagnostic worksheet and the cash
-              warning-signs checklist so you can work through it properly.
+              We will email your score and all ten answers, with the warning
+              signs marked, so you can work through them properly.
             </p>
 
             <div className="mt-7 grid gap-4 sm:grid-cols-2">

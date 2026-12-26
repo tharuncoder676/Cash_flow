@@ -233,7 +233,7 @@ export default async function SuccessPage({
           },
           {
             t: "Put the live sessions in your diary",
-            b: `${cohort.liveSession.cadence}, ${cohort.liveSession.duration}, in ${cohort.liveSession.timezone}. Dates and joining links are confirmed by email before the cohort starts.`,
+            b: `${cohort.liveSession.cadence}, ${cohort.liveSession.duration}, Tuesdays 23 February, 2 March, 9 March and 16 March 2027, at ${cohort.liveSession.times}. ${cohort.liveSession.clockChange} Joining links come by email before the cohort starts.`,
           },
           {
             t: "Bring your own numbers",

@@ -10,13 +10,21 @@ Search the codebase for `TO CONFIRM` to find each one in context.
 
 ## 1. Blocking — the site cannot launch without these
 
-### Cohort dates
-- **Where:** `src/content/course.ts` → `cohort.startDate`
-- **Now:** `null`, so every date slot reads *"Dates announced to the waitlist first"*.
-- **Needed:** Start date, the four live-session dates, and the time of day (GST).
-- **Why it matters:** Brief §6 requires the cohort start date to be shown at
-  checkout **before** payment. Set `startDate` to an ISO date (`"2026-10-05"`)
-  and it appears everywhere automatically.
+### Opening payments
+- **Dates:** confirmed by Carl. Tuesdays 23 Feb, 2, 9 and 16 Mar 2027, 7:00 PM GST.
+- **Switch:** `src/content/course.ts` → `cohort.enrolmentOpen`. It is `false`, so
+  the live site offers the waitlist. Set it to `true` only after the test
+  sign-ups on the waitlist and diagnostic have been received by email.
+
+### Email
+- **Needed:** `RESEND_API_KEY` and `EMAIL_FROM` in Vercel (Production), with the
+  sending domain verified in Resend. Until then sign-ups are saved but no email
+  is sent, and the forms say so.
+
+### Domain
+- **Needed:** `www.cashflowmastery.co` registered and connected in Vercel, with
+  the bare domain redirecting to it, then one redeploy. Search engines are let
+  in automatically once production runs on that domain (`src/lib/env.ts`).
 
 ### VAT treatment
 - **Where:** `src/content/course.ts` → `pricing.taxNote`

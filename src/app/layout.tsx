@@ -8,6 +8,7 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import Polish from "@/components/Polish";
 import { site, promise } from "@/content/course";
 import { isIndexable } from "@/lib/env";
+import { getSiteUrl } from "@/lib/stripe";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -34,7 +35,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: `${site.name} — ${site.tagline}`,
     template: `%s — ${site.name}`,
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
     description: promise.core,
-    locale: "en_AE",
+    locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
@@ -64,7 +65,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en-AE"
+      lang="en"
       className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`}
       // globals.css sets scroll-behavior: smooth for in-page anchors (the
       // ledger rail, #enrol). Without this attribute Next.js also runs its

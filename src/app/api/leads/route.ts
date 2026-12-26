@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { questions } from "@/content/diagnostic";
+import { emailConfigured, sendLeadEmails } from "@/lib/email";
 import { isValidEmail, recordLead, type LeadSource } from "@/lib/leads";
 import {
   NO_STORE_HEADERS,
@@ -30,6 +32,19 @@ const MAX_FILL_MS = 24 * 60 * 60 * 1000;
 
 function clean(value: unknown, max = 120): string | null {
   return stripFormulaPrefix(sanitizeString(value, max));
+}
+
+/** Only a complete set of real answers is used; anything else is ignored. */
+function readAnswers(value: unknown): Record<string, number> | null {
+  if (!value || typeof value !== "object") return null;
+  const given = value as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const { id } of questions) {
+    const answer = Object.hasOwn(given, id) ? given[id] : undefined;
+    if (answer !== 0 && answer !== 1 && answer !== 2) return null;
+    out[id] = answer;
+  }
+  return out;
 }
 
 export async function POST(request: Request) {
@@ -146,7 +161,7 @@ export async function POST(request: Request) {
         : null;
 
   try {
-    await recordLead({
+    const lead = await recordLead({
       email: normalizedEmail,
       name: clean(body.name),
       company: clean(body.company),
@@ -156,7 +171,25 @@ export async function POST(request: Request) {
       context: contextPayload,
     });
 
-    return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    // Sent after the reply, so a slow mail service never slows the form.
+    const answers = source === "diagnostic" ? readAnswers(body.answers) : null;
+    after(() =>
+      sendLeadEmails({
+        leadId: lead.id,
+        to: lead.email,
+        source: lead.source,
+        name: lead.name,
+        company: lead.company,
+        marketingConsent: lead.marketingConsent,
+        answers,
+        context: lead.context,
+      }),
+    );
+
+    return NextResponse.json(
+      { ok: true, emailed: emailConfigured() },
+      { headers: NO_STORE_HEADERS },
+    );
   } catch (err) {
     console.error("[leads] failed to record —", describeError(err));
     return NextResponse.json(

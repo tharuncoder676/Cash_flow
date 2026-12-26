@@ -678,6 +678,7 @@ function ForecastCapture({
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState("");
+  const [emailed, setEmailed] = useState(false);
   const emailId = useId();
   const consentId = useId();
   // The form is revealed on demand, so the clock starts when it opens.
@@ -712,6 +713,8 @@ function ForecastCapture({
         const payload = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(payload.error ?? "Something went wrong.");
       }
+      const saved = (await res.json().catch(() => ({}))) as { emailed?: boolean };
+      setEmailed(saved.emailed === true);
       setSentTo(email);
       setState("done");
     } catch (err) {
@@ -726,7 +729,8 @@ function ForecastCapture({
         role="status"
         className="border-t border-paper-100/10 px-5 py-3.5 text-[13px] leading-relaxed text-paper-100 sm:px-7"
       >
-        <span className="text-gold-400">Saved.</span> We&rsquo;ll email this
+        <span className="text-gold-400">Saved.</span>{" "}
+        {emailed ? "We’re emailing" : "Carl will email"} this
         forecast — week {low.week}, {formatUSD(Math.round(low.closing))} — to{" "}
         {sentTo}.
       </p>

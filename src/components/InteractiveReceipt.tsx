@@ -51,10 +51,10 @@ export default function InteractiveReceipt({ data }: { data: ReceiptData }) {
   const makeCalendarUrl = () => {
     const title = encodeURIComponent(`${site.name} — Live Cohort Session`);
     const details = encodeURIComponent(
-      `Official Registration for Cash Flow Mastery.\nTaught by ${carl.name}, ${carl.credentials}.\nOrder ID: ${data.orderId}\nLive clinic dates and access links will be dispatched via email prior to week 1.`
+      `Official Registration for Cash Flow Mastery.\nTaught by ${carl.name}, ${carl.credentials}.\nOrder ID: ${data.orderId}\nJoining links are sent by email before week 1.`
     );
-    const location = encodeURIComponent("Online Live Clinic (GST / UTC+4)");
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`;
+    const location = encodeURIComponent("Online");
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}&dates=20270223T150000Z/20270223T161500Z&recur=RRULE:FREQ%3DWEEKLY;COUNT%3D4&ctz=Asia/Dubai`;
   };
 
   return (

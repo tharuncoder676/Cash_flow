@@ -89,9 +89,11 @@ export const formatAED = formatUSD;
 export function cohortStartLabel(): string {
   if (!cohort.startDate) return cohort.startDateLabel;
   return new Date(cohort.startDate).toLocaleDateString("en-GB", {
+    weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -120,7 +122,7 @@ export function enrolCta(seats: SeatState, paymentsOpen: boolean): EnrolCta {
       href: "/waitlist",
       label: "Join the Founding Cohort Waitlist",
       labelWithPrice: "Join the Founding Cohort Waitlist",
-      shortLabel: "Join the Founding Cohort Waitlist",
+      shortLabel: "Join the waitlist",
       payable: false,
     };
   }
@@ -130,7 +132,7 @@ export function enrolCta(seats: SeatState, paymentsOpen: boolean): EnrolCta {
       href: "/waitlist",
       label: "Join the Founding Cohort Waitlist",
       labelWithPrice: "Join the Founding Cohort Waitlist",
-      shortLabel: "Join the Founding Cohort Waitlist",
+      shortLabel: "Join the waitlist",
       payable: false,
     };
   }

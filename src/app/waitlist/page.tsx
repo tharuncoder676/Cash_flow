@@ -7,7 +7,7 @@ import { pricing } from "@/content/course";
 export const metadata: Metadata = {
   title: "Join the Founding Cohort Waitlist",
   description:
-    "Join the priority list for the founding Cash Flow Mastery cohort. You’ll receive the dates and payment link before enrolment opens publicly.",
+    "Join the priority list for the founding Cash Flow Mastery cohort. You’ll receive the payment link before enrolment opens publicly.",
   alternates: { canonical: "/waitlist" },
 };
 
@@ -33,7 +33,7 @@ export default async function WaitlistPage() {
           <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-pretty text-ink-400">
             {seats.soldOut
               ? "All places in the founding cohort have been taken. Leave your details and you will be offered a place in the next one before it is announced publicly."
-              : "Join the priority list for the founding Cash Flow Mastery cohort. You’ll receive the dates and payment link before enrolment opens publicly."}
+              : "Join the priority list for the founding Cash Flow Mastery cohort. You’ll receive the payment link before enrolment opens publicly."}
           </p>
         </div>
 

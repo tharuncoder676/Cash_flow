@@ -80,7 +80,7 @@ export default function SiteHeader() {
           {/* Wrapper carries the breakpoint: putting `hidden` on the button
               itself collides with the `inline-flex` in its base classes. */}
           <span className="hidden sm:block">
-            <ButtonLink href="/course#enrol" size="sm">
+            <ButtonLink href="/waitlist" size="sm">
               Join the Founding Cohort Waitlist
             </ButtonLink>
           </span>
@@ -153,7 +153,7 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/course#enrol" className="mt-7 w-full">
+          <ButtonLink href="/waitlist" className="mt-7 w-full">
             Join the Founding Cohort Waitlist
           </ButtonLink>
         </nav>

@@ -92,7 +92,7 @@ export default function StickyEnrol({
 
       <div className="mx-auto max-w-6xl px-4 pb-4 pr-[5.5rem] sm:px-6 sm:pb-6 sm:pr-24">
         <div className="flex items-center justify-between gap-4 rounded-xs border border-paper-100/15 bg-ink-900/95 px-5 py-3.5 shadow-[0_20px_50px_-20px_rgba(5,14,36,0.8)] backdrop-blur-md sm:px-7 sm:py-4">
-          <div className="min-w-0">
+          <div className="hidden min-w-0 min-[430px]:block">
             <p className="truncate font-display text-[15px] leading-tight text-paper-100 sm:text-lg">
               {soldOut ? "This cohort is full" : "Founding cohort"}
             </p>
@@ -106,7 +106,7 @@ export default function StickyEnrol({
           <SiteLink
             href={cta.href}
             tabIndex={visible ? 0 : -1}
-            className="btn-sheen btn-gold inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xs bg-gold-500 px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-[filter,box-shadow] duration-300 sm:px-7"
+            className="btn-sheen btn-gold inline-flex shrink-0 grow items-center justify-center whitespace-nowrap rounded-xs bg-gold-500 min-[430px]:grow-0 px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-900 transition-[filter,box-shadow] duration-300 sm:px-7"
           >
             {cta.shortLabel}
           </SiteLink>

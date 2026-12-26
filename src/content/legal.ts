@@ -67,7 +67,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Dates, delivery and changes",
         body: [
-          "Confirmed cohort start dates, live session timings, and time zones (Gulf Standard Time, UTC+4) are displayed prior to enrolment and reconfirmed in the orientation email.",
+          "Confirmed cohort start dates, live session timings, and time zones are displayed prior to enrolment and reconfirmed in the orientation email.",
           "We reserve the right to make reasonable adjustments to session dates, timing, delivery platform, or lesson sequencing where necessary, provided such adjustments do not materially diminish the quality or scope of the programme. If a live session must be rescheduled, we will provide as much advance notice as reasonably practical alongside access to a complete recording.",
           "We reserve the right to postpone or cancel a cohort if the minimum viable participant threshold is not met or if circumstances beyond our reasonable control prevent delivery. In such cases, the remedies specified in our Refund and Cancellation Policy apply.",
         ],
@@ -218,9 +218,9 @@ export const legalDocs: LegalDoc[] = [
     description:
       "How Independent Advisors FZE collects, protects, processes, and retains personal data for Cash Flow Mastery.",
     status: "approved",
-    version: "1.0",
-    lastUpdated: "2 October 2026",
-    effectiveDate: "2 October 2026",
+    version: "1.1",
+    lastUpdated: "26 December 2026",
+    effectiveDate: "26 December 2026",
     sections: [
       {
         heading: "Data Controller and Contact Information",
@@ -245,14 +245,14 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Purposes and Lawful Bases for Processing",
         body: [
-          "We process personal data in compliance with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (PDPL) under the following lawful bases:",
-          "• Providing Diagnostic Results & Workbooks: Processed upon your explicit request.",
-          "• Processing Enrolment & Cohort Access: Necessary for the performance of our contract with you.",
-          "• Delivering Lessons, Live Sessions & Support: Necessary for contract execution and educational delivery.",
-          "• Operational Course Notifications: Necessary for contract fulfilment and scheduling.",
-          "• Optional Marketing Communications: Processed solely where you have provided explicit, un-ticked consent (which may be withdrawn at any time).",
-          "• Platform Security & Quality Improvement: Legitimate business interests in ensuring network security and service reliability.",
-          "• Statutory Accounting & Tax Compliance: Necessary for compliance with UAE commercial and tax regulations.",
+          "We process personal data in accordance with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (PDPL). Where you are in the United Kingdom or the European Economic Area, we also apply the UK General Data Protection Regulation and Data Protection Act 2018 (UK GDPR) and Regulation (EU) 2016/679 (EU GDPR). We rely on the following lawful bases, with the corresponding GDPR article in brackets:",
+          "• Providing Diagnostic Results & Workbooks: Processed at your request, before any contract (Article 6(1)(b)).",
+          "• Processing Enrolment & Cohort Access: Necessary for the performance of our contract with you (Article 6(1)(b)).",
+          "• Delivering Lessons, Live Sessions & Support: Necessary for contract execution and educational delivery (Article 6(1)(b)).",
+          "• Operational Course Notifications: Necessary for contract fulfilment and scheduling (Article 6(1)(b)).",
+          "• Optional Marketing Communications: Processed solely where you have provided explicit, un-ticked consent, which may be withdrawn at any time (Article 6(1)(a)).",
+          "• Platform Security & Quality Improvement: Legitimate business interests in ensuring network security and service reliability (Article 6(1)(f)).",
+          "• Statutory Accounting & Tax Compliance: Necessary for compliance with UAE commercial and tax regulations. For the purposes of the GDPR we rely on our legitimate interests in meeting those obligations (Article 6(1)(f)).",
         ],
       },
       {
@@ -284,6 +284,7 @@ export const legalDocs: LegalDoc[] = [
         heading: "International data transfers",
         body: [
           "Where data is transferred outside the UAE by our international technology providers (e.g. Stripe cloud infrastructure), we ensure appropriate contractual safeguards and encryption standards in accordance with UAE PDPL requirements.",
+          "We are based in the UAE, so if you are in the UK or the European Economic Area your personal data will be processed outside your home country, including in countries that may not have been recognised as offering an equivalent level of protection. Where UK or EU GDPR requires a safeguard for a transfer to a provider, we rely on an adequacy decision or on standard contractual clauses (with the UK Addendum or International Data Transfer Agreement where relevant). You may contact us for more information about the safeguards used.",
         ],
       },
       {
@@ -300,7 +301,8 @@ export const legalDocs: LegalDoc[] = [
         heading: "Your data protection rights",
         body: [
           "Under applicable data protection laws, you have the right to request access to your personal data, request correction of inaccurate records, request deletion of your information, or withdraw marketing consent at any time.",
-          "To exercise any of these rights, contact carl@independentadvisors.ai. We process verifiable requests within 30 days.",
+          "If you are in the UK or the European Economic Area, you also have the right to restrict processing, to object to processing based on legitimate interests, to object at any time to direct marketing, and to receive the data you provided in a portable format. We do not make decisions about you based solely on automated processing that have legal or similarly significant effects.",
+          "To exercise any of these rights, contact carl@independentadvisors.ai. There is normally no charge. We respond to verifiable requests within 30 days.",
         ],
       },
       {
@@ -315,6 +317,7 @@ export const legalDocs: LegalDoc[] = [
         body: [
           "We may periodically revise this policy. Material updates will be highlighted on our website.",
           "If you have unresolved concerns, you may contact carl@independentadvisors.ai or lodge a formal enquiry with the competent UAE Data Office.",
+          "If you are in the UK, you have the right to complain to the Information Commissioner’s Office (ico.org.uk). If you are in the European Economic Area, you may complain to the data protection authority in the country where you live or work, or where you believe the issue occurred.",
         ],
       },
     ],

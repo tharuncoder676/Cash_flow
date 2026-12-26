@@ -57,6 +57,9 @@ export const promise = {
 /* Pricing & Product Tiers                                            */
 /* ------------------------------------------------------------------ */
 
+const TAX_AT_CHECKOUT =
+  "Applicable VAT or local taxes are itemised and confirmed at checkout prior to payment.";
+
 export const pricing = {
   currency: "USD",
   currencySymbol: "$",
@@ -145,22 +148,42 @@ export const pricing = {
   founding: { amount: 550, seats: 5, label: "First Five Founder Places" },
   standard: { amount: 695, label: "Remaining Founding Cohort Places" },
 
-  taxNote:
-    "Prices are shown in US Dollars (USD). Applicable VAT or local taxes are itemised and confirmed at checkout prior to payment.",
+  taxNote: `Prices are shown in US Dollars (USD). ${TAX_AT_CHECKOUT}`,
   paymentTerms: "Payment in full secures your place.",
   refundPolicy:
     "Full 100% refund if you withdraw more than 7 days before the cohort start date.",
 } as const;
 
 export const cohort = {
-  /** TO CONFIRM — Carl to supply real dates. Rendered as-is, never faked. */
-  startDate: null as string | null,
+  /** Confirmed by Carl, 26 December 2026. */
+  startDate: "2027-02-23" as string | null,
+  /**
+   * The switch that opens real checkout. Kept apart from the date on purpose:
+   * the date is public now, but payments wait until the test sign-ups have
+   * been received and Carl says go.
+   */
+  enrolmentOpen: false as boolean,
   startDateLabel: "Dates announced to the waitlist first",
   durationWeeks: 4,
   accessPeriodMonths: 12,
   liveSession: {
     cadence: "One live group session each week with Carl",
-    timezone: "Gulf Standard Time (GST, UTC+4)",
+    day: "Tuesdays",
+    /**
+     * Start of each session. 7:00 PM in the UAE, which has no clock changes,
+     * so these UTC instants are exact and every local time derives from them.
+     */
+    startsAt: [
+      "2027-02-23T15:00:00Z",
+      "2027-03-02T15:00:00Z",
+      "2027-03-09T15:00:00Z",
+      "2027-03-16T15:00:00Z",
+    ],
+    times:
+      "10:00 AM EST / 7:00 AM PST / 3:00 PM GMT / 4:00 PM CET (7:00 PM GST)",
+    /** US and Canadian clocks go forward on Sunday 14 March 2027. */
+    clockChange:
+      "In the US and Canada the final session, on 16 March, is at 11:00 AM EDT / 8:00 AM PDT, because clocks go forward on 14 March.",
     duration: "60–75 minutes",
   },
   weeklyCommitment:
@@ -462,7 +485,7 @@ export const reframe = {
     },
     {
       q: "“I’m not a numbers person.”",
-      a: "There is no such thing. There are people who were shown how to read a cash cycle and people who were not. Four weeks moves you from the second group to the first.",
+      a: "There is no such thing. There are people who were shown how to read a cash cycle and people who were not. Four weeks gives you the framework to move from the second group to the first.",
     },
   ],
 } as const;
@@ -478,6 +501,7 @@ export const carl = {
   linkedin: "https://www.linkedin.com/in/carl-lewis-mba-fcma-cgma-1a516aa",
   bio: [
     "Carl has spent his career on the owner’s side of the table — as a fractional CFO to SMEs across the UAE and GCC, and before that in senior finance roles where the numbers had to hold up under pressure.",
+    "Carl qualified as a chartered accountant in 1993 and has held senior finance roles at BP, McDermott, ENEC, Etihad Rail, TAQA Transmission and Dulsco.",
     "He is a Fellow of the Chartered Institute of Management Accountants and holds the CGMA designation alongside an MBA. But the qualification that matters most here is the everyday one: he has watched profitable, well-run businesses come close to the edge because nobody could see the cash coming.",
     "His view is straightforward. Owners don’t need to become accountants. They need to understand what the business is telling them, and they need a forecast they trust enough to make decisions from. That is what this course teaches.",
   ],
@@ -498,7 +522,7 @@ export const faqs = [
   },
   {
     q: "When are the live sessions?",
-    a: `${cohort.liveSession.cadence}, ${cohort.liveSession.duration}, run in ${cohort.liveSession.timezone}. Exact dates and times are confirmed by email before the cohort starts.`,
+    a: `Tuesdays 23 February, 2 March, 9 March and 16 March 2027, at ${cohort.liveSession.times}. Each session runs ${cohort.liveSession.duration}. ${cohort.liveSession.clockChange} Joining links are sent by email before the cohort starts.`,
   },
   {
     q: "What if I miss a live session?",
@@ -522,7 +546,7 @@ export const faqs = [
   },
   {
     q: "What currency is the price in, and is VAT included?",
-    a: `Prices are shown in US Dollars (USD). The first five founder places are USD 550, followed by USD 695 for the remaining ten founding cohort places (future regular live cohorts: USD 995). ${pricing.taxNote} The full breakdown appears before you pay.`,
+    a: `Prices are shown in US Dollars (USD). The first five founder places are USD 550, followed by USD 695 for the remaining ten founding cohort places (future regular live cohorts: USD 995). ${TAX_AT_CHECKOUT} The full breakdown appears before you pay.`,
   },
   {
     q: "What is the refund policy?",

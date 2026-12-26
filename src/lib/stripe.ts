@@ -71,15 +71,15 @@ export function paymentsConfigured(): boolean {
 /**
  * True when a place may be sold now. Real money is never taken before the
  * cohort has a start date: buyers would not know what they are booking, and
- * the refund window is counted from that date. Setting `cohort.startDate`
- * opens checkout. Test-mode keys are exempt so the flow can still be tested.
+ * the refund window is counted from that date. It also waits for the explicit
+ * `cohort.enrolmentOpen` switch. Test-mode keys are exempt so the flow can still be tested.
  *
  * The webhook and confirmation page deliberately do not use this, so payments
  * already in progress are still recorded after enrolment closes.
  */
 export function enrolmentOpen(): boolean {
   if (!paymentsConfigured()) return false;
-  return stripeMode() !== "live" || Boolean(cohort.startDate);
+  return stripeMode() !== "live" || (cohort.enrolmentOpen && Boolean(cohort.startDate));
 }
 
 /**
@@ -94,6 +94,8 @@ export function getSiteUrl(): string {
     if (!raw) return null;
     try {
       const parsed = new URL(raw.trim());
+      // Both the bare domain and www reach the site; links use one of them.
+      if (parsed.hostname === site.domain) return site.url;
       const isLocal =
         parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
       if (parsed.protocol === "https:") return parsed.origin;

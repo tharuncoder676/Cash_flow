@@ -27,11 +27,6 @@ const OFFICES = [
     address: "Sharjah Publishing City, Sharjah UAE",
     maps: "https://www.google.com/maps/search/?api=1&query=Sharjah%20Publishing%20City%2C%20Sharjah%20UAE",
   },
-  {
-    city: "Dubai",
-    address: "Green Community, DIP 1, Dubai UAE",
-    maps: "https://www.google.com/maps/search/?api=1&query=Green%20Community%2C%20DIP%201%2C%20Dubai%20UAE",
-  },
 ];
 
 const SOCIALS = [

@@ -186,7 +186,8 @@ export default function SiteFooter() {
         {/* Baseline ---------------------------------------------------- */}
         <div className="mt-14 flex flex-col gap-4 border-t border-paper-100/20 pt-7 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] text-paper-300">
-            © {new Date().getFullYear()} {site.name}
+            © {new Date().getFullYear()} {site.name}. Supplied by Independent
+            Advisors FZE, Sharjah, UAE.
           </p>
           <p className="text-[13px] text-paper-300">
             A programme by{" "}

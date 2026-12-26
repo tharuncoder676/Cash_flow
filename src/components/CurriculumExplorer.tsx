@@ -115,8 +115,10 @@ export default function CurriculumExplorer() {
             {week.label}
           </p>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-400">
-            {week.lessons.length} lesson{week.lessons.length === 1 ? "" : "s"} ·{" "}
-            {active + 1} of {weeks.length}
+            {week.lessons.length} lesson{week.lessons.length === 1 ? "" : "s"}
+            {/* Counts the four taught weeks, not the six tabs. */}
+            {week.slug.startsWith("week-") &&
+              ` · Week ${week.slug.slice(5)} of ${cohort.durationWeeks}`}
           </p>
         </div>
 
