@@ -12,7 +12,10 @@ import GoldFrame from "@/components/GoldFrame";
 import IntroVideo from "@/components/IntroVideo";
 import Mark from "@/components/Mark";
 import StickyEnrol from "@/components/StickyEnrol";
+import Coin from "@/components/Coin";
 import ContactBand from "@/components/ContactBand";
+import OutcomeArt from "@/components/OutcomeArt";
+import { Drawn } from "@/components/WeekDeck";
 import Odometer from "@/components/Odometer";
 import SessionTimes from "@/components/SessionTimes";
 import { loadSeats } from "@/lib/seats";
@@ -166,17 +169,21 @@ export default async function CoursePage() {
               key={o.n}
               data-reveal="up"
               style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
-              className="card-ink rounded-xs border border-paper-100/12 p-7 lg:p-9"
             >
-              <span className="font-mono text-[11px] tracking-[0.2em] text-gold-500">
-                {o.n}
-              </span>
-              <h3 className="mt-5 font-display text-2xl leading-snug text-paper-100">
-                {o.title}
-              </h3>
-              <p className="mt-3.5 text-[16px] leading-relaxed text-paper-300/90">
-                {o.body}
-              </p>
+              <div
+                data-tilt=""
+                className="card-ink h-full rounded-xs border border-paper-100/15 p-7 lg:p-9"
+              >
+                <div className="max-w-[320px]">
+                  <OutcomeArt index={i} />
+                </div>
+                <h3 className="mt-5 font-display text-2xl leading-snug text-paper-100">
+                  {o.title}
+                </h3>
+                <p className="mt-3.5 text-[16px] leading-relaxed text-paper-300/90">
+                  {o.body}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -281,13 +288,10 @@ export default async function CoursePage() {
               <h3 className="font-display text-xl text-ink-900">
                 This is for you if…
               </h3>
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-5 space-y-3" data-stagger>
                 {suitability.forYou.map((s) => (
                   <li key={s} className="flex gap-3.5">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 h-px w-3.5 shrink-0 bg-gold-600"
-                    />
+                    <Drawn kind="tick" className="mt-0.5 text-gold-700" />
                     <span className="text-[15px] leading-relaxed text-ink-400">
                       {s}
                     </span>
@@ -300,13 +304,10 @@ export default async function CoursePage() {
               <h3 className="font-display text-xl text-ink-900">
                 It isn’t for you if…
               </h3>
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-5 space-y-3" data-stagger>
                 {suitability.notForYou.map((s) => (
                   <li key={s} className="flex gap-3.5">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 h-px w-3.5 shrink-0 bg-ink-400/50"
-                    />
+                    <Drawn kind="cross" className="mt-0.5 text-ink-300" />
                     <span className="text-[15px] leading-relaxed text-ink-400">
                       {s}
                     </span>
@@ -581,18 +582,19 @@ function PriceCard({
             {seats.remaining} / {pricing.cohortCapacity}
           </span>
         </div>
-        {/* An honest capacity bar */}
+        {/* Fifteen real places. A coin leaves when somebody pays. */}
         <div
-          className="mt-3 h-1 w-full overflow-hidden rounded-full bg-paper-100/12"
+          className="mt-4 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1 text-paper-300"
           role="img"
           aria-label={`${seats.taken} of ${pricing.cohortCapacity} places taken`}
         >
-          <div
-            className="h-full bg-gold-500 transition-all duration-500"
-            style={{
-              width: `${(seats.taken / pricing.cohortCapacity) * 100}%`,
-            }}
-          />
+          {Array.from({ length: pricing.cohortCapacity }, (_, i) => (
+            <Coin
+              key={i}
+              on={i >= seats.taken}
+              className="aspect-square w-full"
+            />
+          ))}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import SiteLink from "./SiteLink";
-import type { ComponentProps, ReactNode } from "react";
+import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 
 function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -189,6 +189,22 @@ export function Button({
 
 /* ------------------------------------------------------------------ */
 
+/** Splits a heading into words so they can arrive one after another. */
+function Words({ text }: { text: string }) {
+  return (
+    <span className="words">
+      {text.split(" ").map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span style={{ "--w": i } as CSSProperties}>{word}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
 /**
  * Section wrapper. `tone` sets the band colour — the page rhythm alternates
  * paper / sand / ink so long scrolls stay navigable.
@@ -275,7 +291,7 @@ export function SectionHeading({
           dark ? "text-paper-100" : "text-ink-900",
         )}
       >
-        {title}
+        {typeof title === "string" ? <Words text={title} /> : title}
       </h2>
       {lede && (
         <p

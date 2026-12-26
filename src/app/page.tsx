@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import ForecastModel from "@/components/ForecastModel";
 import CashHero from "@/components/CashHero";
+import CareerLine from "@/components/CareerLine";
+import OutcomeArt from "@/components/OutcomeArt";
+import PlainEnglish from "@/components/PlainEnglish";
+import QuickCheck from "@/components/QuickCheck";
+import SessionTimes from "@/components/SessionTimes";
+import WeekDeck, { Drawn } from "@/components/WeekDeck";
 import CashFlowStory from "@/components/CashFlowStory";
 import IntroVideo from "@/components/IntroVideo";
 import Portrait from "@/components/Portrait";
@@ -20,7 +26,6 @@ import {
   promise,
   scopeBoundary,
   suitability,
-  weeks,
   cohort,
   faqs,
   reframe,
@@ -304,6 +309,7 @@ export default function HomePage() {
             ))}
           </dl>
         </div>
+        <PlainEnglish />
       </Section>
 
       {/* ============================================================ */}
@@ -323,17 +329,19 @@ export default function HomePage() {
               key={o.n}
               data-reveal="up"
               style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
-              className="card-ink rounded-xs border border-paper-100/12 p-6 lg:p-7"
             >
-              <span className="font-mono text-[11px] tracking-[0.2em] text-gold-500">
-                {o.n}
-              </span>
-              <h3 className="mt-5 font-display text-[1.45rem] leading-snug text-paper-100">
-                {o.title}
-              </h3>
-              <p className="mt-3.5 text-[15px] leading-relaxed text-paper-300/90">
-                {o.body}
-              </p>
+              <div
+                data-tilt=""
+                className="card-ink h-full rounded-xs border border-paper-100/15 p-6"
+              >
+                <OutcomeArt index={i} />
+                <h3 className="mt-5 font-display text-[1.45rem] leading-snug text-paper-100">
+                  {o.title}
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-paper-300/90">
+                  {o.body}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -360,10 +368,7 @@ export default function HomePage() {
             <ul className="mt-6 space-y-4" data-stagger>
               {suitability.forYou.map((item) => (
                 <li key={item} className="flex gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2.5 h-px w-4 shrink-0 bg-gold-600"
-                  />
+                  <Drawn kind="tick" className="mt-1 text-gold-700" />
                   <span className="text-[16px] leading-relaxed text-ink-400">
                     {item}
                   </span>
@@ -383,10 +388,7 @@ export default function HomePage() {
             <ul className="mt-6 space-y-4" data-stagger>
               {suitability.notForYou.map((item) => (
                 <li key={item} className="flex gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2.5 h-px w-4 shrink-0 bg-ink-400/50"
-                  />
+                  <Drawn kind="cross" className="mt-1 text-ink-300" />
                   <span className="text-[16px] leading-relaxed text-ink-400">
                     {item}
                   </span>
@@ -437,34 +439,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <ol className="week-line mt-9">
-          {weeks
-            .filter((w) => w.slug.startsWith("week"))
-            .map((week, i) => (
-              <li
-                key={week.slug}
-                data-reveal="up"
-                style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
-                className="group relative grid gap-2 border-b border-ink-700/10 py-6 pl-10 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-8 sm:py-7 sm:pl-12 lg:grid-cols-[140px_minmax(0,1fr)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-8 z-10 h-3 w-3 rounded-full border-2 border-gold-600 bg-paper-100 transition-[background-color,box-shadow] duration-500 group-hover:bg-gold-500 group-hover:shadow-[0_0_0_6px_rgba(212,162,76,0.2)] sm:top-10"
-                />
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-700 sm:pt-2">
-                  {week.label}
-                </span>
-                <div>
-                  <h3 className="font-display text-2xl leading-tight text-ink-900 sm:text-[1.75rem]">
-                    {week.title}
-                  </h3>
-                  <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-400">
-                    {week.outcome}
-                  </p>
-                </div>
-              </li>
-            ))}
-        </ol>
+        <WeekDeck />
 
         {/* Founding Cohort Pricing Highlight ------------------------- */}
         <div
@@ -492,6 +467,7 @@ export default function HomePage() {
               </ButtonLink>
             </div>
           </div>
+          <SessionTimes className="mt-7 border-t border-ink-700/12 pt-7" />
         </div>
       </Section>
 
@@ -504,7 +480,9 @@ export default function HomePage() {
             data-reveal="scale"
             className="mx-auto w-full max-w-[300px] lg:mx-0 lg:max-w-none"
           >
-            <Portrait size="compact" />
+            <div data-tilt="">
+              <Portrait size="compact" />
+            </div>
           </div>
 
           <div
@@ -535,8 +513,9 @@ export default function HomePage() {
             </blockquote>
 
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-paper-300/90">
-              {carl.bio[1]} {carl.bio[2]}
+              Carl qualified as a chartered accountant in 1993. {carl.bio[2]}
             </p>
+            <CareerLine tone="dark" />
 
             <ButtonLink href="/about" variant="onDark" size="sm" className="mt-8">
               More about Carl
@@ -556,37 +535,14 @@ export default function HomePage() {
               title="Start with the Cash Visibility Diagnostic."
               lede="Ten questions about how your business handles money. It takes about four minutes and tells you which of the four weeks matters most for you."
             />
-            <ButtonLink href="/diagnostic" variant="gold" className="mt-7">
-              Take the diagnostic
-            </ButtonLink>
           </div>
 
-          <ul
+          <div
             data-reveal="up"
             style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-            className="card-lux divide-y divide-ink-700/10 rounded-xs border border-ink-700/12 bg-paper-50"
           >
-            {[
-              "Do you know your current cash position without asking anyone?",
-              "Can you name your slowest-paying customer from memory?",
-              "Do you know what you owe suppliers in the next 30 days?",
-              "Could you survive a customer paying 45 days late?",
-            ].map((q, i) => (
-              <li key={q} className="flex gap-4 px-5 py-4">
-                <span className="font-mono text-[11px] tracking-[0.15em] text-gold-700">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-[15.5px] leading-relaxed text-ink-800">
-                  {q}
-                </span>
-              </li>
-            ))}
-            <li className="px-5 py-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink-400">
-                …and six more
-              </span>
-            </li>
-          </ul>
+            <QuickCheck />
+          </div>
         </div>
       </Section>
 

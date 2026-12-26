@@ -86,7 +86,18 @@ All of it lives in `globals.css`; `Motion.tsx` only marks what has arrived.
 - `data-reveal` / `data-stagger` — blocks and list rows ease in on scroll. The
   attribute is removed afterwards so the element's own hover styles apply.
 - `.card-lux`, `.card-ink` — lift and draw a gold edge on hover.
-- `.week-line` — the four weeks' line fills with gold on scroll.
+- `WeekDeck` (`.deck`) — the four weeks stack like sheets of paper on scroll.
+- `OutcomeArt` (`.art-*`) — one looping drawing per outcome, only while visible.
+- `PlainEnglish` (`.flip`) — finance words that turn over into plain English.
+- `QuickCheck` and `Coin` — a coin turns gold for every "yes". The same coins
+  count the ten diagnostic answers and the fifteen real places on the course page.
+- `SessionTimes` (`.session-leaf`) — calendar leaves, with the visitor's own time.
+- `.words` — section headings arrive a word at a time.
+- `.rail-coin` — a coin rolls along the reading line under the header.
+- `data-tilt` — cards lean toward the pointer (mouse only, see `Polish.tsx`).
+
+Each one explains something. Anything new should do the same.
+
 - `.gold-frame` — the slow gilt edge on Carl's portrait and the current tier.
 - `.faq` — questions open and close smoothly.
 

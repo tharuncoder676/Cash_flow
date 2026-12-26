@@ -1,9 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
- * Two pointer-driven refinements, both deliberately quiet.
+ * Three pointer-driven refinements, all deliberately quiet.
  *
  * 1. Spotlight — the navy bands lift very slightly under the cursor, as if
  *    a lamp were being moved across the page. Nothing moves and nothing
@@ -13,10 +14,14 @@ import { useEffect } from "react";
  *    cursor as it approaches, then spring back. It makes the target feel
  *    weighted rather than painted on.
  *
- * Both are pointer-only and both respect reduced motion, so touch users and
+ * 3. Tilt — `data-tilt` cards lean toward the pointer in real perspective.
+ *
+ * All are pointer-only and all respect reduced motion, so touch users and
  * anyone who has asked for less movement get the static page.
  */
 export default function Polish() {
+  // Bound again on every page: the elements belong to the page, not the site.
+  const pathname = usePathname();
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(pointer: fine)");
@@ -43,6 +48,30 @@ export default function Polish() {
     bands.forEach((band) => {
       band.addEventListener("pointermove", onBandMove);
       band.addEventListener("pointerleave", onBandLeave);
+    });
+
+    /* --- Tilting cards ----------------------------------------------- */
+
+    const tilts = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-tilt]"),
+    );
+    const TILT = 7; // degrees at the card's edge
+    const onTilt = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement;
+      const r = el.getBoundingClientRect();
+      const x = (event.clientX - r.left) / r.width - 0.5;
+      const y = (event.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--tilt-y", `${(x * TILT * 2).toFixed(2)}deg`);
+      el.style.setProperty("--tilt-x", `${(-y * TILT * 2).toFixed(2)}deg`);
+    };
+    const offTilt = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement;
+      el.style.removeProperty("--tilt-x");
+      el.style.removeProperty("--tilt-y");
+    };
+    tilts.forEach((el) => {
+      el.addEventListener("pointermove", onTilt);
+      el.addEventListener("pointerleave", offTilt);
     });
 
     /* --- Magnetic primary buttons ------------------------------------ */
@@ -89,13 +118,17 @@ export default function Polish() {
         band.removeEventListener("pointerleave", onBandLeave);
         band.classList.remove("has-spot");
       });
+      tilts.forEach((el) => {
+        el.removeEventListener("pointermove", onTilt);
+        el.removeEventListener("pointerleave", offTilt);
+      });
       window.removeEventListener("pointermove", onPointerMove);
       if (frame) cancelAnimationFrame(frame);
       magnets.forEach((el) => {
         el.style.translate = "";
       });
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

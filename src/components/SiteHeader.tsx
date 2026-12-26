@@ -122,6 +122,12 @@ export default function SiteHeader() {
         }`}
         style={{ transform: "scaleX(var(--scroll-progress, 0))" }}
       />
+      <span
+        aria-hidden="true"
+        className={`rail-coin pointer-events-none transition-opacity duration-500 ${
+          scrolled && !open ? "opacity-100" : "opacity-0"
+        }`}
+      />
 
       {/* Mobile sheet ------------------------------------------------- */}
       <div

@@ -8,6 +8,7 @@ import {
 } from "@/components/primitives";
 import Portrait from "@/components/Portrait";
 import Mark from "@/components/Mark";
+import CareerLine from "@/components/CareerLine";
 import { carl, site, scopeBoundary } from "@/content/course";
 
 export const metadata: Metadata = {
@@ -26,7 +27,9 @@ export default function AboutPage() {
         <Container width="default">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
             <div className="rise mx-auto w-full max-w-[340px] lg:mx-0 lg:max-w-none">
-              <Portrait priority />
+              <div data-tilt="">
+                <Portrait priority />
+              </div>
             </div>
 
             <div className="rise" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
@@ -66,6 +69,7 @@ export default function AboutPage() {
             <p key={para.slice(0, 30)}>{para}</p>
           ))}
         </div>
+        <CareerLine />
 
         <div className="mt-14 grid gap-4 sm:grid-cols-3">
           {[

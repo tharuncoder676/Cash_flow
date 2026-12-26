@@ -86,6 +86,13 @@ export default function Motion() {
       { rootMargin: "0px 0px -10% 0px", threshold: 0.08 },
     );
 
+    // Looping drawings run only while they can be seen.
+    const live = new IntersectionObserver((entries) => {
+      for (const entry of entries)
+        entry.target.classList.toggle("is-live", entry.isIntersecting);
+    });
+    document.querySelectorAll("[data-live]").forEach((el) => live.observe(el));
+
     const all = new Set([...targets, ...counters]);
     for (const el of all) {
       // Anything already on screen at load reveals immediately, in sequence,
@@ -114,6 +121,7 @@ export default function Motion() {
 
     /* --- Header scroll rail -------------------------------------- */
 
+    const header = document.querySelector<HTMLElement>("body > header");
     let frame = 0;
     const onScroll = () => {
       if (frame) return;
@@ -121,7 +129,9 @@ export default function Motion() {
         frame = 0;
         const max = document.body.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-        root.style.setProperty("--scroll-progress", p.toFixed(4));
+        // On the header, not on <html>: set there, every element on the page
+        // was restyled on every scroll frame, which halved the frame rate.
+        header?.style.setProperty("--scroll-progress", p.toFixed(4));
       });
     };
     onScroll();
@@ -129,6 +139,7 @@ export default function Motion() {
 
     return () => {
       observer.disconnect();
+      live.disconnect();
       window.clearInterval(failsafe);
       settle.forEach(clearTimeout);
       window.removeEventListener("scroll", onScroll);

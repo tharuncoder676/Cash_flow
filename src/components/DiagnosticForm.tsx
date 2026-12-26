@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, ButtonLink, Eyebrow } from "./primitives";
 import { Honeypot, useFillTimer } from "./FormGuard";
+import Coin from "./Coin";
 import {
   MAX_SCORE,
   answerOptions,
@@ -85,17 +86,16 @@ export default function DiagnosticForm() {
           </span>
         </div>
         <div
-          className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-ink-700/10"
+          className="mt-3 flex justify-between gap-1 text-ink-300"
           role="progressbar"
           aria-valuenow={answered}
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-label="Diagnostic progress"
         >
-          <div
-            className="h-full bg-gold-600 transition-[width] duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
+          {questions.map((q, i) => (
+            <Coin key={q.id} on={i < answered} className="h-6 w-6 sm:h-8 sm:w-8" />
+          ))}
         </div>
       </div>
 

@@ -378,35 +378,6 @@ body {
   to   { background-position: 100% 0; }
 }
 
-/* The four weeks hang from one line that fills with gold as you scroll. */
-.week-line { position: relative; }
-.week-line::before,
-.week-line::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 2.4rem;
-  bottom: 2.4rem;
-  width: 1px;
-}
-.week-line::before { background: rgba(11, 30, 69, 0.14); }
-.week-line::after {
-  width: 2px;
-  background: linear-gradient(180deg, var(--color-gold-400), var(--color-gold-600));
-  transform-origin: center top;
-}
-@supports (animation-timeline: view()) {
-  .week-line::after {
-    animation: weekFill linear both;
-    animation-timeline: view();
-    animation-range: entry 45% exit 15%;
-  }
-}
-@keyframes weekFill {
-  from { transform: scaleY(0); }
-  to   { transform: scaleY(1); }
-}
-
 /* Questions open and close smoothly. Browsers without ::details-content
    simply open them at once. */
 .faq { interpolate-size: allow-keywords; }
@@ -746,8 +717,7 @@ body {
   .seat-live::before { animation: none; }
   .gold-frame::after,
   .rise,
-  .foil,
-  .week-line::after { animation: none; }
+  .foil { animation: none; }
   .hero-curve path { animation: none; stroke-dashoffset: 0; }
   .card-lux:hover,
   .card-ink:hover { transform: none; }
@@ -1006,4 +976,165 @@ body {
 .slider-input:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--color-gold-400);
   outline-offset: 2px;
+}
+
+/* ==================================================================
+   Moving ideas: each section has one, and each one explains something.
+   Everything below is drawn finished; movement is added on top.
+   ================================================================== */
+
+/* Section headings arrive a word at a time, tipping up off the page. */
+.words { perspective: 900px; }
+.words > span { display: inline-block; }
+.js-on [data-reveal] .words > span {
+  opacity: 0;
+  transform: translateY(0.6em) rotateX(-55deg);
+  transform-origin: 50% 100%;
+}
+.words > span {
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 1s var(--ease-out-expo);
+  transition-delay: calc(var(--w) * 55ms);
+}
+.js-on [data-reveal].is-shown .words > span { opacity: 1; transform: none; }
+
+/* A coin rolls along the reading line under the header. */
+.rail-coin {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-gold-700);
+  background: linear-gradient(135deg, var(--color-gold-200), var(--color-gold-500) 55%, var(--color-gold-600));
+  transform: translateX(calc(var(--scroll-progress, 0) * (100vw - 14px)))
+    rotate(calc(var(--scroll-progress, 0) * 2160deg));
+}
+.rail-coin::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px 5px;
+  border-radius: 1px;
+  background: var(--color-gold-700);
+}
+
+/* Outcome drawings ------------------------------------------------- */
+.art * { transform-box: fill-box; }
+.art-grow { transform-origin: 50% 100%; animation: artGrow 7s var(--ease-out-expo) infinite; }
+.art-flow { animation: artFlow 6s var(--ease-out-soft) infinite; }
+.art-gate { transform-origin: 50% 50%; animation: artGate 6s ease-in-out infinite; }
+.art-line { stroke-dasharray: 1; animation: artLine 7s ease-in-out infinite; }
+.art-dot { transform-origin: 50% 50%; animation: artDot 7s var(--ease-out-expo) infinite; }
+.art-ping { transform-origin: 50% 50%; opacity: 0; animation: artPing 7s ease-out infinite; }
+.art-tick { transform-origin: 50% 50%; animation: artTick 7s var(--ease-out-expo) infinite; }
+.art-grow, .art-tick { animation-delay: calc(var(--i) * 0.16s); }
+.art-tick { animation-delay: calc(var(--i) * 0.5s); }
+.art-flow { animation-delay: calc(var(--i) * 0.32s); }
+.art:not(.is-live) * { animation-play-state: paused; }
+
+@keyframes artGrow { 0%, 4% { transform: scaleY(0); } 26%, 94% { transform: none; } 100% { transform: scaleY(0); } }
+@keyframes artFlow { 0% { transform: translateX(-140px); opacity: 0; } 8% { opacity: 1; } 34%, 90% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes artGate { 0%, 24%, 100% { transform: none; } 32% { transform: scaleX(1.7); } 40% { transform: none; } }
+@keyframes artLine { 0%, 4% { stroke-dashoffset: 1; } 48%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes artDot { 0%, 26% { transform: scale(0); } 36%, 94% { transform: none; } 100% { transform: scale(0); } }
+@keyframes artPing { 0%, 34% { transform: scale(0.7); opacity: 0; } 38% { opacity: 1; } 56% { transform: scale(2.6); opacity: 0; } 60% { transform: scale(0.7); opacity: 0; } 62% { opacity: 1; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes artTick { 0%, 3% { transform: scale(0); } 14%, 88% { transform: none; } 100% { transform: scale(0); } }
+
+/* Cards that lean toward the pointer, in real perspective. */
+[data-tilt][data-tilt][data-tilt] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo), border-color 0.4s ease;
+}
+
+/* Words that turn over ---------------------------------------------- */
+.flip { perspective: 900px; border-radius: 2px; }
+.flip-inner {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.flip-back, .is-turned .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .flip:not(.is-turned):hover .flip-inner { transform: rotateY(-16deg); }
+}
+
+/* Coins that turn gold ---------------------------------------------- */
+.coin { perspective: 240px; }
+.coin-inner {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.coin.is-gold .coin-inner { transform: rotateY(540deg); }
+.coin-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+}
+.coin-blank { border: 1.5px dashed currentColor; opacity: 0.55; }
+.coin-gold {
+  transform: rotateY(180deg);
+  border: 2px solid var(--color-gold-600);
+  color: var(--color-gold-800);
+  background: linear-gradient(135deg, var(--color-gold-200), var(--color-gold-400) 45%, var(--color-gold-500));
+}
+
+/* Ticks and crosses drawn as their row arrives. */
+.drawn path { stroke-dasharray: 1; }
+.js-on [data-stagger] .drawn path { stroke-dashoffset: 1; }
+.js-on [data-stagger].is-shown .drawn path,
+.drawn path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s var(--ease-out-soft) 0.35s; }
+
+/* Calendar leaves drop open from the top. */
+.session-dates { perspective: 1000px; }
+.session-leaf { overflow: hidden; transform-origin: 50% 0; }
+@supports (animation-timeline: view()) {
+  .session-leaf {
+    animation: leafDrop linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 28%;
+  }
+  .session-leaf:nth-child(even) { animation-range: entry 25% cover 34%; }
+}
+@keyframes leafDrop { from { transform: rotateX(-82deg); opacity: 0.2; } to { transform: none; opacity: 1; } }
+
+/* The four weeks stack like sheets of paper. */
+.deck { view-timeline: --deck block; }
+.deck-slot { padding-bottom: 1.25rem; perspective: 1400px; }
+.deck-sheet { box-shadow: 0 24px 50px -36px rgba(5, 14, 36, 0.5); transform-origin: 50% 0; }
+@media (min-height: 600px) {
+  .deck-slot { position: sticky; top: calc(6rem + var(--i) * 0.8rem); }
+  @supports (animation-timeline: view()) {
+    .deck-slot:not(:last-child) .deck-sheet {
+      animation: sheetBack linear both;
+      animation-timeline: --deck;
+      animation-range:
+        exit-crossing calc(var(--i) * 25%)
+        exit-crossing calc(var(--i) * 25% + 25%);
+    }
+  }
+}
+@keyframes sheetBack { to { transform: scale(0.94) rotateX(-5deg); background-color: var(--color-paper-200); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .art *,
+  .session-leaf,
+  .deck-slot .deck-sheet { animation: none !important; }
+  .words > span, .js-on [data-reveal] .words > span { opacity: 1; transform: none; transition: none; }
+  .js-on [data-stagger] .drawn path { stroke-dashoffset: 0; }
+  .rail-coin { display: none; }
+}
+@media print {
+  .js-on [data-reveal] .words > span { opacity: 1; transform: none; }
 }
